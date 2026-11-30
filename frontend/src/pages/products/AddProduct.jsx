@@ -31,8 +31,6 @@ const emptyForm = {
   meta_description: "",
   meta_schema: "",
   meta_canonical: "",
-  short_name:"",
-  other_name:"",
 };
 
 // label input display from here
@@ -248,7 +246,6 @@ function AddProduct() {
                 className={inputClass(false)}
               />
             </Field>
-            {/* work komal */}
             <Field label="Therapeutic Category">
               <input
                 type="text"
@@ -299,28 +296,6 @@ function AddProduct() {
                 className={inputClass(false)}
               />
             </Field>
-            {/* komal nov27*/}
-             <Field label="Short Name">
-              <input
-                type="text"
-                name="short_name"
-                value={form.short_name}
-                placeholder="e.g. Tetrahydrate"
-                onChange={handleChange}
-                className={inputClass(false)}
-              />
-            </Field>
-            <Field label="Other Name">
-              <input
-                type="text"
-                name="other_name"
-                value={form.other_name}
-                placeholder="e.g. Retinol"
-                onChange={handleChange}
-                className={inputClass(false)}
-              />
-            </Field>
-           {/* komal end */}
           </div>
         </div>
         {/* Classification */}
