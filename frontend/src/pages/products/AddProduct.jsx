@@ -31,6 +31,9 @@ const emptyForm = {
   meta_description: "",
   meta_schema: "",
   meta_canonical: "",
+  short_name: "",   // add
+  other_name: "",   // add
+  banner_img_alt: "",
 };
 
 // label input display from here
@@ -61,6 +64,7 @@ function AddProduct() {
   const [dosages, setDosages] = useState([]);
   const [imageFile, setImageFile] = useState(null);
   const [preview, setPreview] = useState("");
+   const [bannerFile, setBannerFile] = useState(null);
   const SEP = "-";
 
    const makeSlug = (text) =>
@@ -119,7 +123,6 @@ function AddProduct() {
     setErrors({});
     if (!form.product_name.trim()) return setErrors({ product_name: "Product name is required" });
     if (!form.slug.trim())         return setErrors({ slug: "Product slug is required" });
-    // if (!form.grade.trim())        return setErrors({ grade: "Grade is required" });
     if (!form.cas_no.trim())       return setErrors({ cas_no: "CAS number is required" });
     if (!form.intro_by.trim())     return setErrors({ intro_by: "Intro BY is required" });
     if (!form.category_ids.length) return setErrors({ category_ids: "Please select at least one category" });
@@ -136,6 +139,7 @@ function AddProduct() {
         }
       });
       if (imageFile) data.append("product_img", imageFile);
+      if (bannerFile) data.append("product_banner_image", bannerFile);
       await api.post("/products", data);
       navigate("/products");
     }
@@ -296,6 +300,28 @@ function AddProduct() {
                 className={inputClass(false)}
               />
             </Field>
+            {/* new field */}
+            <Field label="Short Name">
+            <input
+              type="text"
+              name="short_name"
+              value={form.short_name}
+              onChange={handleChange}
+              placeholder="e.g. Tetrahydrate"
+              className={inputClass(false)}
+            />
+          </Field>
+          <Field label="Other Name">
+            <input
+              type="text"
+              name="other_name"
+              value={form.other_name}
+              onChange={handleChange}
+              placeholder="e.g. Retinol"
+              className={inputClass(false)}
+            />
+          </Field>
+            {/* end */}
           </div>
         </div>
         {/* Classification */}
@@ -351,20 +377,18 @@ function AddProduct() {
         <div className="mb-4 rounded-lg bg-white p-6 shadow">
         <h2 className="mb-4 text-lg font-semibold text-brand">Images</h2>
         <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-            <ImageUpload
-              label="Product Image"
-              required
-              file={imageFile}
-              onChange={(file) => {
-                setImageFile(file);
-                setErrors({ ...errors, image: "" });
-              }}
-              error={errors.image}
-            />
-            </div>
-            <div className="mt-4">
-                <Field label="Product Image Alt Text">
+            <div className="mt-1">
+              <ImageUpload
+                label="Product Image"
+                required
+                file={imageFile}
+                onChange={(file) => {
+                  setImageFile(file);
+                  setErrors({ ...errors, image: "" });
+                }}
+                error={errors.image}
+              />
+              <Field label="Product Image Alt Text">
                 <input
                     type="text"
                     name="product_img_alt"
@@ -374,6 +398,27 @@ function AddProduct() {
                     className={inputClass(false)}
                 />
                 </Field>
+            </div>
+            <div className="mt-1">
+              <ImageUpload
+              label="Product Banner Image"
+              file={bannerFile}
+              onChange={(file) => {
+                setBannerFile(file);
+                setErrors({ ...errors, banner: "" });
+              }}
+              error={errors.banner}
+            />
+            <Field label="Product Banner Image Alt Text">
+            <input
+                type="text"
+                name="banner_img_alt"
+                value={form.banner_img_alt}
+                onChange={handleChange}
+                placeholder="e.g. calcium-disodium-edetate-img"
+                className={inputClass(false)}
+            />
+            </Field>
             </div>
         </div>
         </div>

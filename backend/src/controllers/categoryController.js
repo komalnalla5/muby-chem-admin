@@ -24,7 +24,6 @@ export const getCategories = async (req, res) => {
         WHERE c.deleted_at IS NULL
         ORDER BY c.id DESC`
        );
-
     res.json({ success: true, data: rows });
   } catch (err) {
     console.error("getCategories error:", err);

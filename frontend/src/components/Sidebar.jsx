@@ -3,7 +3,6 @@ import {
   LayoutDashboard,
   Tags,
   Package,
-  MessageSquare,
   Settings,
   Pill,
   LogOut,
@@ -11,12 +10,11 @@ import {
 
 // path calling step1. 
 const menuItems = [
-  { name: "Dashboard", path: "/", icon: LayoutDashboard },   
+  { name: "Dashboard", path: "/", icon: LayoutDashboard },  
+  { name: "Settings", path: "/home", icon: Settings },
   { name: "Categories", path: "/categories", icon: Tags },  //step2 App.jsx ->categories calling / 
   { name: "Dosage Forms", path: "/dosage-forms", icon: Pill },
   { name: "Products", path: "/products", icon: Package },
-  { name: "Enquiries", path: "/enquiries", icon: MessageSquare },
-  { name: "Settings", path: "/settings", icon: Settings },
 ];
 
 function Sidebar({ open, onLogout }) {

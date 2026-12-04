@@ -5,27 +5,36 @@ import fs from "fs";
 // where images are saved (later we point this to the website's folder)
 export const uploadDir =
   process.env.UPLOAD_DIR || path.join(process.cwd(), "uploads", "products");
-
+  // banner images folder
+export const bannerDir =
+  process.env.BANNER_UPLOAD_DIR || path.join(process.cwd(), "src", "banner-images");
 fs.mkdirSync(uploadDir, { recursive: true });
+fs.mkdirSync(bannerDir, { recursive: true });
+
+const folderFor = (file) =>
+  ["product_banner_image", "banner_img", "pro_banner_img"].includes(file.fieldname)
+    ? bannerDir
+    : uploadDir;
 
 const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, uploadDir),
+  destination: (req, file, cb) => cb(null, folderFor(file)),
   filename: (req, file, cb) => {
-  const ext = path.extname(file.originalname).toLowerCase();
-  const base =
-    path
-      .basename(file.originalname, path.extname(file.originalname))
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "") || "image";
+    const ext = path.extname(file.originalname).toLowerCase();
+    const base =
+      path
+        .basename(file.originalname, path.extname(file.originalname))
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "") || "image";
 
+    const dir = folderFor(file);
     let name;
     do {
-        name = `${base}-${Math.floor(1000 + Math.random() * 9000)}${ext}`;
-    } while (fs.existsSync(path.join(uploadDir, name)));
+      name = `${base}-${Math.floor(1000 + Math.random() * 9000)}${ext}`;
+    } while (fs.existsSync(path.join(dir, name)));
 
     cb(null, name);
-    },
+  },
 });
 
 const upload = multer({
@@ -38,9 +47,27 @@ const upload = multer({
   },
 });
 
-// reads one file from the form field "product_img"
+// reads two files: "product_img" and "product_banner_image"
 export const uploadProductImage = (req, res, next) => {
-  upload.single("product_img")(req, res, (err) => {
+  upload.fields([
+    { name: "product_img", maxCount: 1 },
+    { name: "product_banner_image", maxCount: 1 },
+  ])(req, res, (err) => {
+    if (err) {
+      const message =
+        err.code === "LIMIT_FILE_SIZE" ? "Image must be under 1 MB" : err.message;
+      return res.status(400).json({ success: false, message });
+    }
+    next();
+  });
+};
+
+// reads two files: "banner_img" and "pro_banner_img"
+export const uploadHomeImages = (req, res, next) => {
+  upload.fields([
+    { name: "banner_img", maxCount: 1 },
+    { name: "pro_banner_img", maxCount: 1 },
+  ])(req, res, (err) => {
     if (err) {
       const message =
         err.code === "LIMIT_FILE_SIZE" ? "Image must be under 1 MB" : err.message;

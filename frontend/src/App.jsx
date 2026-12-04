@@ -11,6 +11,8 @@ import ProductList from "./pages/products/ProductList";
 import ViewProduct from "./pages/products/ViewProduct";
 import AddProduct from "./pages/products/AddProduct";
 import EditProduct from "./pages/products/EditProduct";
+import HomeList from  "./pages/home/HomeList.jsx";
+import HomeForm from  "./pages/home/HomeForm.jsx";
 
 // sidebar menu on click open page wich added here
 function App() {
@@ -30,13 +32,19 @@ function App() {
         <Route path="/products/view/:id" element={<ViewProduct />} />
         <Route path="/products/add" element={<AddProduct />} />
         <Route path="/products/edit/:id" element={<EditProduct />} />
+
+        {/* home pages */}
+        <Route path="/home" element={<HomeList />} />
+        <Route path="/home/add" element={<HomeForm />} />
+        <Route path="/home/edit/:id" element={<HomeForm />} />
+        
           <Route
             path="*"
             element={<p className="text-gray-500">Page coming soon</p>}
           />
         </Route>
     </Routes>
-  );
+  );  
 }
 
 export default App;

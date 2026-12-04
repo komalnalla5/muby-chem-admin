@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Save, X,ArrowLeft } from "lucide-react";
 import api from "../../services/api";
-import { IMAGE_URL } from "../../config";
+import { IMAGE_URL, BANNER_URL } from "../../config";
 import MultiSelect from "../../components/MultiSelect";
 import ImageUpload from "../../components/ImageUpload";
 import RichTextEditor from "../../components/RichTextEditor";
@@ -20,6 +20,9 @@ const basicFields = [
   { name: "intro_by", label: "Intro By", required: true, placeholder: "e.g. Muby Chem" },
   { name: "register", label: "Register Name", placeholder: "e.g. USFDA" },
   { name: "certificate", label: "Certificate Name", placeholder: "e.g. GMP" },
+  { name: "short_name", label: "Short Name", placeholder: "e.g. Tetrahydrate" },
+  { name: "other_name", label: "Other Name", placeholder: "e.g. Retinol" },
+
 ];
 
 const emptyForm = {
@@ -47,6 +50,9 @@ const emptyForm = {
   meta_canonical: "",
   category_ids: [],
   dosage_ids: [],
+  short_name: "",
+  other_name: "",
+  banner_img_alt: "",
 };
 
 function Field({ label, required, error, children }) {
@@ -77,6 +83,9 @@ function EditProduct() {
   const [imageFile, setImageFile] = useState(null); 
   const [existingImg, setExistingImg] = useState("");
   const [removeImage, setRemoveImage] = useState(false);
+  const [bannerFile, setBannerFile] = useState(null);
+  const [existingBanner, setExistingBanner] = useState("");
+  const [removeBanner, setRemoveBanner] = useState(false);
 
   //Fetch edit form pre filed data here
   useEffect(() => {
@@ -96,6 +105,7 @@ function EditProduct() {
         loaded.dosage_ids = p.dosage_forms.map((d) => d.id);
         setForm(loaded);
         setExistingImg(p.product_img || "");
+        setExistingBanner(p.product_banner_image || "");
         setCategories(catRes.data.data);
         setDosages(dosRes.data.data);
       } catch (err) {
@@ -162,6 +172,10 @@ function EditProduct() {
 
       if (imageFile) data.append("product_img", imageFile);
       else if (removeImage) data.append("remove_image", "1");
+
+      if (bannerFile) data.append("product_banner_image", bannerFile);
+      else if (removeBanner) data.append("remove_banner", "1");
+ 
       await api.put(`/products/${id}`, data);
       navigate("/products");
     } catch (err) {
@@ -276,33 +290,61 @@ function EditProduct() {
         </div>
 
         {/* Images */}
+                {/* Images */}
         <div className="mb-4 rounded-lg bg-white p-6 shadow">
           <h2 className="mb-4 text-lg font-semibold text-brand">Images</h2>
           <div className="grid gap-4 sm:grid-cols-2">
-           <ImageUpload
-            label="Product Image"
-            required
-            file={imageFile}
-            onChange={(file) => {
-                setImageFile(file);
-                setErrors({ ...errors, image: "" });
-            }}
-            existingUrl={
-                existingImg && !removeImage ? `${IMAGE_URL}/${existingImg}` : ""
-            }
-            onRemoveExisting={() => setRemoveImage(true)}
-            error={errors.image}
-            />
-            <Field label="Product Image Alt Text">
-              <input
-                type="text"
-                name="product_img_alt"
-                value={form.product_img_alt}
-                onChange={handleChange}
-                placeholder="e.g. calcium-disodium-edetate-img"
-                className={inputClass(false)}
+            <div className="mt-1">
+              <ImageUpload
+                label="Product Image"
+                required
+                file={imageFile}
+                onChange={(file) => {
+                  setImageFile(file);
+                  setErrors({ ...errors, image: "" });
+                }}
+                existingUrl={
+                  existingImg && !removeImage ? `${IMAGE_URL}/${existingImg}` : ""
+                }
+                onRemoveExisting={() => setRemoveImage(true)}
+                error={errors.image}
               />
-            </Field>
+              <Field label="Product Image Alt Text">
+                <input
+                  type="text"
+                  name="product_img_alt"
+                  value={form.product_img_alt}
+                  onChange={handleChange}
+                  placeholder="e.g. calcium-disodium-edetate-img"
+                  className={inputClass(false)}
+                />
+              </Field>
+            </div>
+            <div className="mt-1">
+              <ImageUpload
+                label="Product Banner Image"
+                file={bannerFile}
+                onChange={(file) => {
+                  setBannerFile(file);
+                  setErrors({ ...errors, banner: "" });
+                }}
+               existingUrl={
+                  existingBanner && !removeBanner ? `${BANNER_URL}/${existingBanner}` : ""
+                }
+                onRemoveExisting={() => setRemoveBanner(true)}
+                error={errors.banner}
+              />
+              <Field label="Product Banner Image Alt Text">
+                <input
+                  type="text"
+                  name="banner_img_alt"
+                  value={form.banner_img_alt}
+                  onChange={handleChange}
+                  placeholder="e.g. calcium-disodium-edetate-banner"
+                  className={inputClass(false)}
+                />
+              </Field>
+            </div>
           </div>
         </div>
         {/* Description */}

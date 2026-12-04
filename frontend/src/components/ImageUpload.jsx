@@ -4,7 +4,6 @@ import { ImagePlus, RefreshCw, X } from "lucide-react";
 function ImageUpload({ label, required, file, onChange, error, existingUrl, onRemoveExisting }) {
   const inputRef = useRef(null);
   const [localError, setLocalError] = useState("");
-
   const newPreview = useMemo(() => (file ? URL.createObjectURL(file) : ""), [file]);
   useEffect(() => {
     return () => {
@@ -12,12 +11,10 @@ function ImageUpload({ label, required, file, onChange, error, existingUrl, onRe
     };
   }, [newPreview]);
   const preview = newPreview || existingUrl || "";
-
   const handleSelect = (e) => {
   const selected = e.target.files[0];
   e.target.value = ""; 
   if (!selected) return;
-
   const allowed = ["image/jpeg", "image/png", "image/webp"];
 
   if (!allowed.includes(selected.type)) {
@@ -60,7 +57,6 @@ function ImageUpload({ label, required, file, onChange, error, existingUrl, onRe
                 <X size={16} />
               </button>
             </div>
-
             <div className="rounded-xl bg-slate-300 p-3">
               <img
                 src={preview}
@@ -85,7 +81,6 @@ function ImageUpload({ label, required, file, onChange, error, existingUrl, onRe
             </span>
           </button>
         )}
-
         <input
           ref={inputRef}
           type="file"
@@ -94,7 +89,6 @@ function ImageUpload({ label, required, file, onChange, error, existingUrl, onRe
           className="hidden"
         />
       </div>
-
       {(localError || error) && (
         <p className="mt-1 text-sm text-red-600">{localError || error}</p>
       )}

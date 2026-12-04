@@ -1,7 +1,7 @@
 import pool from "../config/db.js";
 import fs from "fs";
 import path from "path";
-import { uploadDir } from "../middleware/upload.js";
+import { uploadDir, bannerDir  } from "../middleware/upload.js";
 
 // Fetch products LIST  
 export const getProducts = async (req, res) => {
@@ -150,10 +150,19 @@ const parseIds = (value) => {
     return [];
   }
 };
-const removeUploadedFile = (req) => {
-  if (req.file) fs.unlink(req.file.path, () => {});
-};
 
+// the two files uploaded by multer
+const getFiles = (req) => ({
+  img: req.files?.product_img?.[0] || null,
+  banner: req.files?.product_banner_image?.[0] || null,
+});
+
+// delete every file of this request 
+const removeUploadedFile = (req) => {
+  Object.values(req.files || {})
+    .flat()
+    .forEach((f) => fs.unlink(f.path, () => {}));
+};
 // add product functionality
 export const createProduct = async (req, res) => {
   const body = req.body || {};
@@ -166,10 +175,12 @@ export const createProduct = async (req, res) => {
       .json({ success: false, message: "Product name is required" });
   }
 
-  if (!req.file) {
-  return res
-    .status(400)
-    .json({ success: false, message: "Product image is required" });
+  const files = getFiles(req);
+  if (!files.img) {
+    removeUploadedFile(req);
+    return res
+      .status(400)
+      .json({ success: false, message: "Product image is required" });
   }
 
   const slug = makeSlug((body.slug || "").trim() || productName);
@@ -180,41 +191,81 @@ export const createProduct = async (req, res) => {
 
   try {
     await conn.beginTransaction();
-      const [result] = await conn.query(
-        `INSERT INTO products
-          (product_name, slug, cas_no, grade, therapeutic_category, brand_name,
-          intro_by, \`register\`, certificate, ec_number, formula, molecular_weight,
-          product_status, product_img, product_img_alt,
-          mechanism_of_action, indication,
-          meta_title, meta_keyword, meta_description, meta_schema, meta_canonical,
-          status)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [
-          productName,
-          slug,
-          clean(body.cas_no),
-          clean(body.grade),
-          clean(body.therapeutic_category),
-          clean(body.brand_name),
-          clean(body.intro_by),
-          clean(body.register),
-          clean(body.certificate),
-          clean(body.ec_number),
-          clean(body.formula),
-          clean(body.molecular_weight),
-          clean(body.product_status) || "Commercially Available",
-          req.file ? req.file.filename : null,
-          clean(body.product_img_alt),
-          clean(body.mechanism_of_action),
-          clean(body.indication),
-          clean(body.meta_title),
-          clean(body.meta_keyword),
-          clean(body.meta_description),
-          clean(body.meta_schema),
-          clean(body.meta_canonical),
-          status,
-        ]
-      );
+
+      // const [result] = await conn.query(
+      //   `INSERT INTO products
+      //     (product_name, slug, cas_no, grade, therapeutic_category, brand_name,
+      //     intro_by, \`register\`, certificate, ec_number, formula, molecular_weight,
+      //     product_status, product_img, product_img_alt,
+      //     mechanism_of_action, indication,
+      //     meta_title, meta_keyword, meta_description, meta_schema, meta_canonical,
+      //     status)
+      //   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      //   [
+      //     productName,
+      //     slug,
+      //     clean(body.cas_no),
+      //     clean(body.grade),
+      //     clean(body.therapeutic_category),
+      //     clean(body.brand_name),
+      //     clean(body.intro_by),
+      //     clean(body.register),
+      //     clean(body.certificate),
+      //     clean(body.ec_number),
+      //     clean(body.formula),
+      //     clean(body.molecular_weight),
+      //     clean(body.product_status) || "Commercially Available",
+      //     req.file ? req.file.filename : null,
+      //     clean(body.product_img_alt),
+      //     clean(body.mechanism_of_action),
+      //     clean(body.indication),
+      //     clean(body.meta_title),
+      //     clean(body.meta_keyword),
+      //     clean(body.meta_description),
+      //     clean(body.meta_schema),
+      //     clean(body.meta_canonical),
+      //     status,
+      //   ]
+      // );
+
+      const fields = {
+      product_name: productName,
+      slug,
+      cas_no: clean(body.cas_no),
+      grade: clean(body.grade),
+      therapeutic_category: clean(body.therapeutic_category),
+      brand_name: clean(body.brand_name),
+      intro_by: clean(body.intro_by),
+      register: clean(body.register),
+      certificate: clean(body.certificate),
+      ec_number: clean(body.ec_number),
+      formula: clean(body.formula),
+      molecular_weight: clean(body.molecular_weight),
+      short_name: clean(body.short_name),
+      other_name: clean(body.other_name),
+      product_status: clean(body.product_status) || "Commercially Available",
+      product_img: files.img.filename,
+      product_img_alt: clean(body.product_img_alt),
+      product_banner_image: files.banner ? files.banner.filename : null,
+      banner_img_alt: clean(body.banner_img_alt),
+      mechanism_of_action: clean(body.mechanism_of_action),
+      indication: clean(body.indication),
+      meta_title: clean(body.meta_title),
+      meta_keyword: clean(body.meta_keyword),
+      meta_description: clean(body.meta_description),
+      meta_schema: clean(body.meta_schema),
+      meta_canonical: clean(body.meta_canonical),
+      status,
+    };
+
+    const names = Object.keys(fields);
+    const [result] = await conn.query(
+      `INSERT INTO products (${names.map((n) => `\`${n}\``).join(", ")})
+      VALUES (${names.map(() => "?").join(", ")})`,
+      Object.values(fields)
+    );
+
+
     const productId = result.insertId;
     // 2. its categories
     if (categoryIds.length > 0) {
@@ -286,8 +337,10 @@ export const updateProduct = async (req, res) => {
   const conn = await pool.getConnection();
 
   try {
+       const files = getFiles(req);
+
     const [rows] = await conn.query(
-      "SELECT id, product_img FROM products WHERE id = ? AND deleted_at IS NULL",
+      "SELECT id, product_img, product_banner_image FROM products WHERE id = ? AND deleted_at IS NULL",
       [id]
     );
 
@@ -299,47 +352,54 @@ export const updateProduct = async (req, res) => {
     }
 
     const oldImg = rows[0].product_img;
+    const oldBanner = rows[0].product_banner_image;
+
     let newImg = oldImg;
-    if (req.file) newImg = req.file.filename;
+    if (files.img) newImg = files.img.filename;
     else if (body.remove_image === "1") newImg = null;
+
+    let newBanner = oldBanner;
+    if (files.banner) newBanner = files.banner.filename;
+    else if (body.remove_banner === "1") newBanner = null;
+
     await conn.beginTransaction();
 
     // 1.  product table update
+        // 1. product table update
+    const fields = {
+      product_name: productName,
+      slug,
+      cas_no: clean(body.cas_no),
+      grade: clean(body.grade),
+      therapeutic_category: clean(body.therapeutic_category),
+      brand_name: clean(body.brand_name),
+      intro_by: clean(body.intro_by),
+      register: clean(body.register),
+      certificate: clean(body.certificate),
+      ec_number: clean(body.ec_number),
+      formula: clean(body.formula),
+      molecular_weight: clean(body.molecular_weight),
+      short_name: clean(body.short_name),
+      other_name: clean(body.other_name),
+      product_status: clean(body.product_status) || "Commercially Available",
+      product_img: newImg,
+      product_img_alt: clean(body.product_img_alt),
+      product_banner_image: newBanner,
+      banner_img_alt: clean(body.banner_img_alt),
+      mechanism_of_action: clean(body.mechanism_of_action),
+      indication: clean(body.indication),
+      meta_title: clean(body.meta_title),
+      meta_keyword: clean(body.meta_keyword),
+      meta_description: clean(body.meta_description),
+      meta_schema: clean(body.meta_schema),
+      meta_canonical: clean(body.meta_canonical),
+      status,
+    };
+
+    const names = Object.keys(fields);
     await conn.query(
-      `UPDATE products SET
-         product_name = ?, slug = ?, cas_no = ?, grade = ?, therapeutic_category = ?,
-         brand_name = ?, intro_by = ?, \`register\` = ?, certificate = ?, ec_number = ?,
-         formula = ?, molecular_weight = ?, product_status = ?, product_img = ?,
-         product_img_alt = ?, mechanism_of_action = ?, indication = ?,
-         meta_title = ?, meta_keyword = ?, meta_description = ?, meta_schema = ?,
-         meta_canonical = ?, status = ?
-       WHERE id = ?`,
-      [
-        productName,
-        slug,
-        clean(body.cas_no),
-        clean(body.grade),
-        clean(body.therapeutic_category),
-        clean(body.brand_name),
-        clean(body.intro_by),
-        clean(body.register),
-        clean(body.certificate),
-        clean(body.ec_number),
-        clean(body.formula),
-        clean(body.molecular_weight),
-        clean(body.product_status) || "Commercially Available",
-        newImg,
-        clean(body.product_img_alt),
-        clean(body.mechanism_of_action),
-        clean(body.indication),
-        clean(body.meta_title),
-        clean(body.meta_keyword),
-        clean(body.meta_description),
-        clean(body.meta_schema),
-        clean(body.meta_canonical),
-        status,
-        id,
-      ]
+      `UPDATE products SET ${names.map((n) => `\`${n}\` = ?`).join(", ")} WHERE id = ?`,
+      [...Object.values(fields), id]
     );
 
     // 2. categories: remove the old links, add the chosen data
@@ -360,10 +420,12 @@ export const updateProduct = async (req, res) => {
       );
     }
     await conn.commit();
-
-    //remove old image file from folder
+    // remove old image files from folder
     if (oldImg && oldImg !== newImg) {
       fs.unlink(path.join(uploadDir, path.basename(oldImg)), () => {});
+    }
+    if (oldBanner && oldBanner !== newBanner) {
+      fs.unlink(path.join(bannerDir, path.basename(oldBanner)), () => {});
     }
 
     res.json({ success: true, message: "Product updated" });
