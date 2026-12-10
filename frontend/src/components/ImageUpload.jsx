@@ -34,11 +34,9 @@ function ImageUpload({ label, required, file, onChange, error, existingUrl, onRe
       <label className="mb-1 block text-sm font-medium text-gray-700">
         {label} {required && <span className="text-red-600">*</span>}
       </label>
-
-      <div className="relative flex min-h-[14rem] flex-col items-center justify-center rounded-lg border border-dashed border-gray-400 bg-gray-100 p-4">
+      <div className="relative flex min-h-[12rem] flex-col items-center justify-center rounded-lg border border-dashed border-gray-400 bg-gray-100 p-4">
         {preview ? (
           <>
-            {/* Replace and remove buttons */}
             <div className="absolute right-3 top-3 flex gap-2">
               <button
                 type="button"

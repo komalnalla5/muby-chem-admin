@@ -5,7 +5,6 @@ import api from "../../services/api";
 import { IMAGE_URL, BANNER_URL } from "../../config";
 import RichText from "../../components/RichText";
 
-
 function Row({ label, children }) {
   return (
     <div className="border-b border-gray-300 py-3 last:border-b-0">

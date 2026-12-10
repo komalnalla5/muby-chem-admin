@@ -60,6 +60,7 @@ function EditCategory() {
   const [existingImg, setExistingImg] = useState(""); // image already saved
   const [removeImage, setRemoveImage] = useState(false);
   const isMainCategory = !form.parent_id;
+
   // load the category and the parent list
   useEffect(() => {
     const loadData = async () => {
@@ -68,7 +69,6 @@ function EditCategory() {
           api.get(`/categories/${id}`),
           api.get("/categories"),
         ]);
-
         const c = catRes.data.data;
 
         setForm({
@@ -85,7 +85,6 @@ function EditCategory() {
           meta_canonical: c.meta_canonical || "",
         });
         setExistingImg(c.category_img || "");
-
         // main categories only, and not the category itself
         setParents(
           listRes.data.data.filter(
@@ -101,19 +100,16 @@ function EditCategory() {
         setLoading(false);
       }
     };
-
     loadData();
   }, [id]);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-
     if (name === "slug") {
       setForm({ ...form, slug: value.toLowerCase().replace(/\s+/g, SEP) });
     } else {
       setForm({ ...form, [name]: type === "checkbox" ? checked : value });
     }
-
     setErrors({
       ...errors,
       [name]: "",
@@ -124,14 +120,12 @@ function EditCategory() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrors({});
-
     if (!form.name.trim()) {
       return setErrors({ name: "Category name is required" });
     }
     if (!form.slug.trim()) {
       return setErrors({ slug: "Slug is required" });
     }
-
     if (isMainCategory) {
       if (imageFile) {
         const imageError = checkImage(imageFile);
@@ -140,26 +134,21 @@ function EditCategory() {
         return setErrors({ image: "Category image is required" });
       }
     }
-
     try {
       setSaving(true);
-
       const data = new FormData();
       Object.entries(form).forEach(([key, value]) => {
         data.append(key, value ?? "");
       });
-
       if (isMainCategory) {
         if (imageFile) data.append("category_img", imageFile);
         else if (removeImage) data.append("remove_image", "1");
       }
-
       await api.put(`/categories/${id}`, data);
       navigate("/categories");
     } catch (err) {
       const message = err.response?.data?.message || "Failed to update category";
       const lower = message.toLowerCase();
-
       if (err.response?.status === 409) setErrors({ slug: message });
       else if (lower.includes("parent")) setErrors({ parent_id: message });
       else if (lower.includes("image")) setErrors({ image: message });
@@ -171,7 +160,6 @@ function EditCategory() {
   };
 
   if (loading) return <p className="text-gray-500">Loading...</p>;
-
   return (
     <div>     
       <div className="mb-4 flex items-center justify-between">
@@ -203,7 +191,6 @@ function EditCategory() {
                 className={inputClass(errors.name)}
               />
             </Field>
-
             <Field label="Slug" required error={errors.slug}>
               <input
                 type="text"
@@ -213,9 +200,7 @@ function EditCategory() {
                 placeholder="e.g. vitamin-a"
                 className={inputClass(errors.slug)}
               />
-            
             </Field>
-
             <Field label="Parent Category" error={errors.parent_id}>
               <select
                 name="parent_id"
@@ -231,7 +216,6 @@ function EditCategory() {
                 ))}
               </select>
             </Field>
-
             <Field label="Status">
               <select
                 name="status"
@@ -243,7 +227,6 @@ function EditCategory() {
                 <option value="inactive">Inactive</option>
               </select>
             </Field>
-
             <div className="flex items-end">
               <div>
                 <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-gray-700">
@@ -264,11 +247,9 @@ function EditCategory() {
             </div>
           </div>
         </div>
-
         {/* Image */}
         <div className="mb-4 rounded-lg bg-white p-6 shadow">
           <h2 className="mb-4 text-lg font-semibold text-brand">Image</h2>
-
           <div className="grid gap-4 sm:grid-cols-2">
              <ImageUpload
               label="Category Image"
@@ -286,7 +267,6 @@ function EditCategory() {
               onRemoveExisting={() => setRemoveImage(true)}
               error={errors.image}
             />
-
             <Field label="Category Image Alt Text">
               <input
                 type="text"
@@ -299,13 +279,11 @@ function EditCategory() {
             </Field>
           </div>
         </div>
-
         {/* SEO */}
         <div className="mb-4 rounded-lg bg-white p-6 shadow">
           <h2 className="mb-4 text-sm font-semibold uppercase text-brand">
             SEO Meta
           </h2>
-
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Meta Title">
               <input
@@ -316,7 +294,6 @@ function EditCategory() {
                 className={inputClass(false)}
               />
             </Field>
-
             <Field label="Meta Keyword">
               <input
                 type="text"
@@ -326,7 +303,6 @@ function EditCategory() {
                 className={inputClass(false)}
               />
             </Field>
-
             <Field label="Meta Description">
               <textarea
                 name="meta_description"
@@ -336,7 +312,6 @@ function EditCategory() {
                 className={inputClass(false)}
               />
             </Field>
-
             <Field label="Meta Schema">
               <textarea
                 name="meta_schema"
@@ -346,7 +321,6 @@ function EditCategory() {
                 className={inputClass(false)}
               />
             </Field>
-
             <Field label="Canonical Link">
               <textarea
                 name="meta_canonical"
@@ -358,7 +332,6 @@ function EditCategory() {
             </Field>
           </div>
         </div>
-
         {/* Buttons */}
         <div className="flex gap-2">
           <button
@@ -369,7 +342,6 @@ function EditCategory() {
             <Save size={16} />
             {saving ? "Saving..." : "Update"}
           </button>
-
           <Link
             to="/categories"
             className="flex items-center gap-2 rounded border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"

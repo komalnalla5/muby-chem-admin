@@ -18,7 +18,6 @@ function Field({ label, required, error, children }) {
     </div>
   );
 }
-
 const inputClass = (hasError) =>
   `w-full rounded border px-3 py-2 text-sm outline-none focus:border-brand ${
     hasError ? "border-red-500" : "border-gray-300"
@@ -95,22 +94,16 @@ function HomeForm() {
 
     if (!form.banner_heading.trim())
       return setErrors({ banner_heading: "Banner heading is required" });
-
      if (!isEdit && !imageFile)
       return setErrors({ image: "Banner image is required" });
-
     if (!form.banner_description.replace(/<[^>]*>/g, "").trim())
       return setErrors({ banner_description: "Banner description is required" });
-
     if (!form.product_heading.trim())
       return setErrors({ product_heading: "Product heading is required" });
-    
     if (!form.market_heading.trim())
     return setErrors({ market_heading: "Market heading is required" });
-    
     if (!isEdit && !proImageFile)
     return setErrors({ pro_image: "Product banner image is required" });
-    
     if (!form.muby_chem_expertise.trim())
     return setErrors({ muby_chem_expertise: "Mubychem expertise is required" });
 
@@ -122,7 +115,6 @@ function HomeForm() {
       });
       if (imageFile) data.append("banner_img", imageFile);
       if (proImageFile) data.append("pro_banner_img", proImageFile);
-
       for (const [key, value] of data.entries()) {
         console.log(key, value);
       }
@@ -133,7 +125,6 @@ function HomeForm() {
       } else {
         await api.post("/home", data);
       }
-
       navigate("/home");
     } catch (err) {
       console.error("Save home error:", err);

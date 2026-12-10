@@ -1,0 +1,142 @@
+import pool from "../config/db.js";
+
+
+// fetch about us data backend api
+export const getAboutUs = async (req, res) => {
+  try {
+    const [aboutRows] = await pool.query(
+      "SELECT * FROM about_us LIMIT 1"
+    );
+    const [tabRows] = await pool.query(
+      "SELECT * FROM about_us_points ORDER BY sort_order ASC"
+    );
+
+    const tabs = tabRows.map((t) => ({
+      ...t,
+      points: typeof t.points === "string" ? JSON.parse(t.points) : t.points || [],
+    }));
+
+    return res.status(200).json({
+      success: true,
+      data: { aboutus: aboutRows[0] || null, tabs },
+    });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ success: false, message: "Data not fetched" });
+  }
+};
+
+//Create about us api 
+export const createAboutUs = async (req, res) => {
+  try {
+    const {
+      hero_title,
+      hero_img_alt_text,
+      intro_content,
+      video_url,
+      global_reach_text,
+      global_reach_img_alt_text,
+      why_choose_title,
+      status,
+      meta_title,
+      meta_keyword,
+      meta_description,
+      meta_schema,
+      meta_canonical,
+    } = req.body;
+
+    // images come from req.files, not req.body
+    const heroFile = req.files?.hero_image?.[0];
+    const globalFile = req.files?.global_reach_image?.[0];
+
+    if (!heroFile) {
+      return res.status(400).json({ success: false, message: "Banner image is required" });
+    }
+    if (!globalFile) {
+      return res.status(400).json({ success: false, message: "Global image is required" });
+    }
+
+    const [existing] = await pool.query("SELECT id FROM about_us LIMIT 1");
+    if (existing.length > 0) {
+      return res.status(400).json({
+        success: false,
+        message: "About Us already exists. Please edit it instead.",
+      });
+    }
+
+    const [result] = await pool.query(
+      `INSERT INTO about_us
+       (hero_title, hero_image, hero_img_alt_text, intro_content, video_url,
+        global_reach_text, global_reach_image, global_reach_img_alt_text,
+        why_choose_title, status,
+        meta_title, meta_keyword, meta_description, meta_schema, meta_canonical)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        hero_title,
+        heroFile.filename,
+        hero_img_alt_text,
+        intro_content,
+        video_url,
+        global_reach_text,
+        globalFile.filename,
+        global_reach_img_alt_text,
+        why_choose_title,
+        status ?? 1,
+        meta_title,
+        meta_keyword,
+        meta_description,
+        meta_schema,
+        meta_canonical,
+      ]
+    );
+    return res.status(201).json({
+      success: true,
+      message: "About Us created successfully",
+      id: result.insertId,
+    });
+  } catch (error) {
+    console.error(error); // was console.error(err), which would crash
+    return res.status(500).json({ success: false, message: "Create failed" });
+  }
+};
+// Store aboutus points 
+export const createAboutTabs = async (req, res) => {
+  try {
+    const tabs = JSON.parse(req.body.tabs || "[]");
+    const files = req.files || [];
+    if (tabs.length === 0) {
+      return res.status(400).json({ success: false, message: "No tabs to save" });
+    }
+    if (files.length !== tabs.length) {
+      return res.status(400).json({ success: false, message: "Each tab needs an image" });
+    }
+
+    for (let i = 0; i < tabs.length; i++) {
+      const t = tabs[i];
+      if (!t.title_name || !t.title_name.trim()) {
+        return res.status(400).json({ success: false, message: `Tab ${i + 1}: title is required` });
+      }
+      // remove empty points
+      const points = (t.points || []).filter((p) => p.trim() !== "");
+      await pool.query(
+        `INSERT INTO about_us_points
+         (title_name, image, img_alt, description, points, point_icon, sort_order, status)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          t.title_name,
+          files[i].filename,
+          t.img_alt,
+          t.description,
+          JSON.stringify(points),
+          t.point_icon || "check",
+          t.sort_order ?? 0,
+          t.status ?? 1,
+        ]
+      );
+    }
+    return res.status(201).json({ success: true, message: "Tabs created successfully" });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ success: false, message: "Create failed" });
+  }
+};

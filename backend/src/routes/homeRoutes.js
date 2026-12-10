@@ -15,7 +15,4 @@ router.get("/:id", getSettingById);
 router.put("/:id", uploadHomeImages, updateHome);
 
 
-
-
-
 export default router;

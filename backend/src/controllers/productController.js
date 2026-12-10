@@ -6,7 +6,6 @@ import { uploadDir, bannerDir  } from "../middleware/upload.js";
 // Fetch products LIST  
 export const getProducts = async (req, res) => {
   try {
-    // pagination
     const page = Math.max(Number(req.query.page) || 1, 1);
     const limit = Math.min(Math.max(Number(req.query.limit) || 10, 1), 100);
     const offset = (page - 1) * limit;
@@ -15,7 +14,6 @@ export const getProducts = async (req, res) => {
     const search = (req.query.search || "").trim();
     const status = req.query.status;
     const categoryId = Number(req.query.category) || 0;
-
     const where = ["p.deleted_at IS NULL"];
     const params = [];
 
@@ -43,13 +41,11 @@ export const getProducts = async (req, res) => {
     }
 
     const whereSql = where.join(" AND ");
-
     const [countRows] = await pool.query(
       `SELECT COUNT(*) AS total FROM products p WHERE ${whereSql}`,
       params
     );
     const total = countRows[0].total;
-
     const [rows] = await pool.query(
     `SELECT p.*,
             (SELECT GROUP_CONCAT(c.name ORDER BY c.name SEPARATOR ', ')
@@ -119,8 +115,6 @@ export const getProductById  = async (req, res) => {
         success: true,
         data: { ...rows[0], categories, dosage_forms: dosageForms },
       });
-
-
     }
     catch (err) {
     console.error("getProductById error:", err);
@@ -140,7 +134,6 @@ const clean = (value) => {
   return text === "" ? null : text;
 };
 
-// ids arrive as a JSON text like "[1,2]", because FormData can't send lists
 const parseIds = (value) => {
   try {
     const list = typeof value === "string" ? JSON.parse(value) : value;
@@ -191,43 +184,6 @@ export const createProduct = async (req, res) => {
 
   try {
     await conn.beginTransaction();
-
-      // const [result] = await conn.query(
-      //   `INSERT INTO products
-      //     (product_name, slug, cas_no, grade, therapeutic_category, brand_name,
-      //     intro_by, \`register\`, certificate, ec_number, formula, molecular_weight,
-      //     product_status, product_img, product_img_alt,
-      //     mechanism_of_action, indication,
-      //     meta_title, meta_keyword, meta_description, meta_schema, meta_canonical,
-      //     status)
-      //   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      //   [
-      //     productName,
-      //     slug,
-      //     clean(body.cas_no),
-      //     clean(body.grade),
-      //     clean(body.therapeutic_category),
-      //     clean(body.brand_name),
-      //     clean(body.intro_by),
-      //     clean(body.register),
-      //     clean(body.certificate),
-      //     clean(body.ec_number),
-      //     clean(body.formula),
-      //     clean(body.molecular_weight),
-      //     clean(body.product_status) || "Commercially Available",
-      //     req.file ? req.file.filename : null,
-      //     clean(body.product_img_alt),
-      //     clean(body.mechanism_of_action),
-      //     clean(body.indication),
-      //     clean(body.meta_title),
-      //     clean(body.meta_keyword),
-      //     clean(body.meta_description),
-      //     clean(body.meta_schema),
-      //     clean(body.meta_canonical),
-      //     status,
-      //   ]
-      // );
-
       const fields = {
       product_name: productName,
       slug,
@@ -265,9 +221,8 @@ export const createProduct = async (req, res) => {
       Object.values(fields)
     );
 
-
     const productId = result.insertId;
-    // 2. its categories
+    //  its categories
     if (categoryIds.length > 0) {
       await conn.query(
         "INSERT INTO product_categories (product_id, category_id) VALUES ?",
@@ -275,7 +230,7 @@ export const createProduct = async (req, res) => {
       );
     }
 
-    // 3. its dosage forms
+    // its dosage forms
     if (dosageIds.length > 0) {
       await conn.query(
         "INSERT INTO product_dosage_forms (product_id, dosage_form_id) VALUES ?",
@@ -304,7 +259,6 @@ export const createProduct = async (req, res) => {
         message: "Invalid category or dosage form",
       });
     }
-
     console.error("createProduct error:", err);
     res.status(500).json({ success: false, message: "Failed to create product" });
   } finally {
@@ -337,8 +291,7 @@ export const updateProduct = async (req, res) => {
   const conn = await pool.getConnection();
 
   try {
-       const files = getFiles(req);
-
+    const files = getFiles(req);
     const [rows] = await conn.query(
       "SELECT id, product_img, product_banner_image FROM products WHERE id = ? AND deleted_at IS NULL",
       [id]
@@ -363,9 +316,6 @@ export const updateProduct = async (req, res) => {
     else if (body.remove_banner === "1") newBanner = null;
 
     await conn.beginTransaction();
-
-    // 1.  product table update
-        // 1. product table update
     const fields = {
       product_name: productName,
       slug,
@@ -411,7 +361,7 @@ export const updateProduct = async (req, res) => {
       );
     }
 
-    // 3. dosage forms: remove the old links, add the chosen data
+    // dosage forms: remove the old links, add the chosen data
     await conn.query("DELETE FROM product_dosage_forms WHERE product_id = ?", [id]);
     if (dosageIds.length > 0) {
       await conn.query(

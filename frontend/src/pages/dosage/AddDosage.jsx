@@ -10,7 +10,6 @@ function AddDosage() {
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
   const navigate = useNavigate();
-
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
     setErrors({ ...errors, [e.target.name]: "" });

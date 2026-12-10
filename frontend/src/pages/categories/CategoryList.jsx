@@ -9,7 +9,6 @@ const emptyFilters = { search: "", status: "" };
 
 function CategoryThumb({ img, name }) {
   const [failed, setFailed] = useState(false);
-
   if (!img || failed) {
     return (
       <div className="flex h-12 w-12 items-center cat-image justify-center rounded border border-gray-200 bg-gray-100 text-[10px] text-gray-500">
@@ -34,7 +33,6 @@ function CategoryList() {
   const [error, setError] = useState("");
   const [page, setPage] = useState(1);
   const pageSize = 10;
-  // filters = what the user is typing, applied = what is used to filter
   const [filters, setFilters] = useState(emptyFilters);
   const [applied, setApplied] = useState(emptyFilters);
 
@@ -72,7 +70,6 @@ function CategoryList() {
 
     // Delete category
   const handleDelete = async (category) => {
-    // if category has products, show only this error popup and stop
     if (category.product_count > 0) {
       Swal.fire({
         title: "Cannot delete",

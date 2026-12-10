@@ -5,8 +5,6 @@ function MultiSelect({ options, selected, onChange, placeholder = "Select..." })
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const boxRef = useRef(null);
-
-  // close the dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (boxRef.current && !boxRef.current.contains(e.target)) {
@@ -29,7 +27,6 @@ function MultiSelect({ options, selected, onChange, placeholder = "Select..." })
     o.label.toLowerCase().includes(query.toLowerCase())
   );
   const selectedOptions = options.filter((o) => selected.includes(o.value));
-
   return (
     <div ref={boxRef}>
       <div className="relative">
@@ -43,7 +40,6 @@ function MultiSelect({ options, selected, onChange, placeholder = "Select..." })
           </span>
           <ChevronDown size={16} className="text-gray-500" />
         </button>
-
         {open && (
           <div className="absolute z-20 mt-1 w-full rounded border border-gray-200 bg-white shadow-lg">
             <div className="border-b border-gray-100 p-2">
@@ -55,12 +51,10 @@ function MultiSelect({ options, selected, onChange, placeholder = "Select..." })
                 className="w-full rounded border border-gray-300 px-2 py-1 text-sm outline-none focus:border-brand"
               />
             </div>
-
             <ul className="max-h-48 overflow-y-auto py-1">
               {filtered.length === 0 && (
                 <li className="px-3 py-2 text-sm text-gray-500">No options</li>
               )}
-
               {filtered.map((o) => (
                 <li key={o.value}>
                   <label className="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm hover:bg-brand-light/40">
@@ -78,7 +72,6 @@ function MultiSelect({ options, selected, onChange, placeholder = "Select..." })
           </div>
         )}
       </div>
-
       {selectedOptions.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-1">
           {selectedOptions.map((o) => (

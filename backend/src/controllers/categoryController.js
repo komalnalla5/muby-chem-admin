@@ -31,12 +31,10 @@ export const getCategories = async (req, res) => {
   }
 };
 
-
 const removeUploadedFile = (req) => {
   if (req.file) fs.unlink(req.file.path, () => {});
 };
 
-// "" becomes null, so empty boxes are saved as NULL
 const clean = (value) => {
   const text = (value ?? "").toString().trim();
   return text === "" ? null : text;
@@ -51,15 +49,13 @@ const fail = (req, res, status, message) => {
 export const createCategory = async (req, res) => {
   try {
     const body = req.body || {};
-
     const cleanName = (body.name || "").trim();
     const cleanStatus = body.status === "inactive" ? "inactive" : "active";
     const parentId = body.parent_id ? Number(body.parent_id) : null;
-    // FormData sends the checkbox as the text "true" or "false"
     const marketServed = body.is_market_served === "true" || body.is_market_served === "1" ? 1 : 0;
 
     if (!cleanName) return fail(req, res, 400, "Category name is required");
-   if (!parentId && !req.file) return fail(req, res, 400, "Category image is required");
+    if (!parentId && !req.file) return fail(req, res, 400, "Category image is required");
 
     const categoryKey = makeKey((body.slug || "").trim() || cleanName); 
     if (!categoryKey) {
@@ -117,7 +113,6 @@ export const createCategory = async (req, res) => {
   }
 };
 
-
 export const deleteCategory = async (req, res) => {
   try {
     const id = Number(req.params.id);
@@ -172,7 +167,7 @@ export const deleteCategory = async (req, res) => {
   }
 };
 
-// Get single category 
+// Get single category data
   export const getCategoryById = async (req, res) => {
     try {
       const id = Number(req.params.id);
@@ -203,6 +198,7 @@ export const deleteCategory = async (req, res) => {
       res.status(500).json({ success: false, message: "Failed to fetch category" });
     }
   };
+  
 // Update category API
 export const updateCategory = async (req, res) => {
   try {

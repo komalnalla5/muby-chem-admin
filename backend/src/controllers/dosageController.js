@@ -1,6 +1,6 @@
 import pool from "../config/db.js";
 
-// Dosage form LIST API----------
+// Dosage form LIST API
 export const getDosages = async (req, res) => {
   try {
     const [rows] = await pool.query(

@@ -5,7 +5,6 @@ import api from "../../services/api";
 import ImageUpload from "../../components/ImageUpload";
 
 const SEP = "-";
-
 const makeSlug = (text) =>
   text
     .toLowerCase()
@@ -16,7 +15,6 @@ const makeSlug = (text) =>
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_IMAGE_SIZE = 1 * 1024 * 1024; // 1 MB
 
-// komal
 const checkImage = (file) => {
   if (!file) return "Category image is required";
   if (!ALLOWED_TYPES.includes(file.type)) {
@@ -40,7 +38,6 @@ const emptyForm = {
   meta_canonical: "",
 };
 
-// label + input + error text, used for every field
 function Field({ label, required, error, children }) {
   return (
     <div>
@@ -111,10 +108,9 @@ function AddCategory() {
     if (!form.name.trim()) {
       return setErrors({ name: "Category name is required" });
     }
-       if (!form.slug.trim()) {
+    if (!form.slug.trim()) {
       return setErrors({ slug: "Slug is required" });
     }
-
     if (isMainCategory) {
       const imageError = checkImage(imageFile);
       if (imageError) {
@@ -124,19 +120,16 @@ function AddCategory() {
    
     try {
       setSaving(true);
-
       const data = new FormData();
       Object.entries(form).forEach(([key, value]) => {
         data.append(key, value ?? "");
       });
      if (isMainCategory && imageFile) data.append("category_img", imageFile);
-
       await api.post("/categories", data);
       navigate("/categories");
     } catch (err) {
       const message = err.response?.data?.message || "Failed to save category";
       const lower = message.toLowerCase();
-
       if (err.response?.status === 409) setErrors({ slug: message });
       else if (lower.includes("parent")) setErrors({ parent_id: message });
       else if (lower.includes("image")) setErrors({ image: message });
@@ -168,7 +161,6 @@ function AddCategory() {
           <h2 className="mb-4 text-sm font-semibold uppercase text-brand">
             Basic Details
           </h2>
-
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <Field label="Category Name" required error={errors.name}>
               <input
@@ -180,7 +172,6 @@ function AddCategory() {
                 className={inputClass(errors.name)}
               />
             </Field>
-
             <Field label="Slug" required error={errors.slug}>
               <input
                 type="text"
@@ -191,7 +182,6 @@ function AddCategory() {
                 className={inputClass(errors.slug)}
               />
             </Field>
-
             <Field label="Parent Category" error={errors.parent_id}>
               <select
                 name="parent_id"
@@ -207,7 +197,6 @@ function AddCategory() {
                 ))}
               </select>
             </Field>
-
             <Field label="Status">
               <select
                 name="status"
@@ -219,7 +208,6 @@ function AddCategory() {
                 <option value="inactive">Inactive</option>
               </select>
             </Field>
-
             <div className="flex items-end">
               <div>
                 <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-gray-700">
@@ -240,7 +228,6 @@ function AddCategory() {
             </div>
           </div>
         </div>
-
         {/* Image */}
         <div className="mb-4 rounded-lg bg-white p-6 shadow">
           <h2 className="mb-4 text-lg font-semibold text-brand">Image</h2>
@@ -255,7 +242,6 @@ function AddCategory() {
               }}
               error={errors.image}
             />
-
             <Field label="Category Image Alt Text">
               <input
                 type="text"
@@ -268,13 +254,11 @@ function AddCategory() {
             </Field>
           </div>
         </div>
-
         {/* SEO */}
         <div className="mb-4 rounded-lg bg-white p-6 shadow">
           <h2 className="mb-4 text-sm font-semibold uppercase text-brand">
             SEO Meta
           </h2>
-
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Meta Title">
               <input
@@ -285,7 +269,6 @@ function AddCategory() {
                 className={inputClass(false)}
               />
             </Field>
-
             <Field label="Meta Keyword">
               <input
                 type="text"
@@ -295,7 +278,6 @@ function AddCategory() {
                 className={inputClass(false)}
               />
             </Field>
-
             <Field label="Meta Description">
               <textarea
                 name="meta_description"
@@ -305,7 +287,6 @@ function AddCategory() {
                 className={inputClass(false)}
               />
             </Field>
-
             <Field label="Meta Schema">
               <textarea
                 name="meta_schema"
@@ -315,7 +296,6 @@ function AddCategory() {
                 className={inputClass(false)}
               />
             </Field>
-
             <Field label="Canonical Link">
               <textarea
                 name="meta_canonical"
@@ -327,7 +307,6 @@ function AddCategory() {
             </Field>
           </div>
         </div>
-
         {/* Buttons */}
         <div className="flex gap-2">
           <button
@@ -338,7 +317,6 @@ function AddCategory() {
             <Save size={16} />
             {saving ? "Saving..." : "Save"}
           </button>
-
           <Link
             to="/categories"
             className="flex items-center gap-2 rounded border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"

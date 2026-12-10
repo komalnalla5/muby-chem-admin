@@ -11,8 +11,10 @@ import ProductList from "./pages/products/ProductList";
 import ViewProduct from "./pages/products/ViewProduct";
 import AddProduct from "./pages/products/AddProduct";
 import EditProduct from "./pages/products/EditProduct";
-import HomeList from  "./pages/home/HomeList.jsx";
-import HomeForm from  "./pages/home/HomeForm.jsx";
+import HomeList from  "./pages/home/HomeList";
+import HomeForm from  "./pages/home/HomeForm";
+import List from  "./pages/aboutUs/AboutUs";
+
 
 // sidebar menu on click open page wich added here
 function App() {
@@ -37,6 +39,9 @@ function App() {
         <Route path="/home" element={<HomeList />} />
         <Route path="/home/add" element={<HomeForm />} />
         <Route path="/home/edit/:id" element={<HomeForm />} />
+
+        {/* about-us */}
+        <Route path="/aboutus" element={<List />} />
         
           <Route
             path="*"

@@ -12,7 +12,6 @@ const modules = {
 };
 
 const formats = ["header", "bold", "italic", "underline", "list", "script"];
-
 function RichTextEditor({ value, onChange, placeholder }) {
   const handleChange = (content, delta, source, editor) => {
     onChange(editor.getText().trim() === "" ? "" : content);

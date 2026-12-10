@@ -31,8 +31,8 @@ const emptyForm = {
   meta_description: "",
   meta_schema: "",
   meta_canonical: "",
-  short_name: "",   // add
-  other_name: "",   // add
+  short_name: "",   
+  other_name: "",   
   banner_img_alt: "",
 };
 
@@ -321,7 +321,7 @@ function AddProduct() {
               className={inputClass(false)}
             />
           </Field>
-            {/* end */}
+          {/* end */}
           </div>
         </div>
         {/* Classification */}

@@ -7,6 +7,7 @@ import productRoutes from "./routes/productRoutes.js";
 import  homeRoutes from "./routes/homeRoutes.js";
 import { uploadDir, bannerDir  } from "./middleware/upload.js";
 import { categoryUploadDir } from "./middleware/uploadCategory.js";
+import aboutUsRoutes from "./routes/aboutUsRoutes.js";
 
 const app = express();
 
@@ -21,5 +22,8 @@ app.use("/api/dosage-forms", dosageRoutes);
 app.use("/api/products", productRoutes);
 
 app.use("/api/home", homeRoutes);
+
+app.use("/api/about-us", aboutUsRoutes);
+
 
 export default app;

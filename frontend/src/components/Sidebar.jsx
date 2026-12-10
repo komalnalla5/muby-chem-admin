@@ -12,9 +12,10 @@ import {
 const menuItems = [
   { name: "Dashboard", path: "/", icon: LayoutDashboard },  
   { name: "Settings", path: "/home", icon: Settings },
-  { name: "Categories", path: "/categories", icon: Tags },  //step2 App.jsx ->categories calling / 
+  { name: "Categories", path: "/categories", icon: Tags }, //step2 App.jsx ->categories calling 
   { name: "Dosage Forms", path: "/dosage-forms", icon: Pill },
   { name: "Products", path: "/products", icon: Package },
+  { name: "About Us", path: "/aboutus", icon: Package },
 ];
 
 function Sidebar({ open, onLogout }) {

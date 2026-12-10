@@ -2,7 +2,7 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 
-// where images are saved (later we point this to the website's folder)
+// where images are saved
 export const uploadDir =
   process.env.UPLOAD_DIR || path.join(process.cwd(), "uploads", "products");
   // banner images folder

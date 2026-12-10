@@ -195,7 +195,6 @@ function EditProduct() {
 
   return (
     <div>
-      {/* <h1 className="mb-4 text-2xl font-bold text-brand">Edit Product</h1> */}
     <div className="mb-4 flex items-center justify-between">
         <h1 className="text-2xl font-bold text-brand">Edit Product</h1>
         <div className="flex gap-2">
