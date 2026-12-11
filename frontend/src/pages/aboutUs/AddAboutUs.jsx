@@ -23,12 +23,10 @@ const inputClass = (hasError) =>
     hasError ? "border-red-500" : "border-gray-300"
   }`;
 
-
 function AddAboutUs({ onCancel, onSuccess }) {
   const [introImageFile, setIntroImageFile] = useState(null);
   const [heroImageFile, setHeroImageFile] = useState(null);
   const [errors, setErrors] = useState({});
-  
   // about us point section
    const emptyTab = {
       title_name: "",

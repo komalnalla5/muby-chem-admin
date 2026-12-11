@@ -50,9 +50,21 @@ export const uploadAboutImages = (req, res, next) => {
   });
 };
 
-// reads many files from the field "tab_images"
+// Reads many files from the field "tab_images"
 export const uploadTabImages = (req, res, next) => {
   upload.array("tab_images", 20)(req, res, (err) => {
+    if (err) {
+      const message =
+        err.code === "LIMIT_FILE_SIZE" ? "Image must be under 1 MB" : err.message;
+      return res.status(400).json({ success: false, message });
+    }
+    next();
+  });
+};
+
+// reads one file from the field "tab_image"
+export const uploadTabImage = (req, res, next) => {
+  upload.single("tab_image")(req, res, (err) => {
     if (err) {
       const message =
         err.code === "LIMIT_FILE_SIZE" ? "Image must be under 1 MB" : err.message;

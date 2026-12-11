@@ -1,5 +1,7 @@
 import pool from "../config/db.js";
-
+import fs from "fs";
+import path from "path";
+import { aboutUploadDir } from "../middleware/uploadAbout.js";
 
 // fetch about us data backend api
 export const getAboutUs = async (req, res) => {
@@ -10,7 +12,6 @@ export const getAboutUs = async (req, res) => {
     const [tabRows] = await pool.query(
       "SELECT * FROM about_us_points ORDER BY sort_order ASC"
     );
-
     const tabs = tabRows.map((t) => ({
       ...t,
       points: typeof t.points === "string" ? JSON.parse(t.points) : t.points || [],
@@ -139,4 +140,141 @@ export const createAboutTabs = async (req, res) => {
     console.error(error);
     return res.status(500).json({ success: false, message: "Create failed" });
   }
+};
+
+// delete an old image file from the banner folder
+const deleteImage = (name) => {
+  if (!name) return;
+  fs.unlink(path.join(aboutUploadDir, name), () => {});
+};
+
+// edit update about-us API
+export const updateAboutUs = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const [rows] = await pool.query("SELECT * FROM about_us WHERE id = ?", [id]);
+    if (rows.length === 0) {
+      return res.status(404).json({ success: false, message: "About Us not found" });
+    }
+    const old = rows[0];
+    const {
+      hero_title,
+      hero_img_alt_text,
+      intro_content,
+      video_url,
+      global_reach_text,
+      global_reach_img_alt_text,
+      why_choose_title,
+      status,
+      meta_title,
+      meta_keyword,
+      meta_description,
+      meta_schema,
+      meta_canonical,
+    } = req.body;
+
+    // new image if uploaded, otherwise keep the old one
+    const heroFile = req.files?.hero_image?.[0];
+    const globalFile = req.files?.global_reach_image?.[0];
+    const hero_image = heroFile ? heroFile.filename : old.hero_image;
+    const global_reach_image = globalFile ? globalFile.filename : old.global_reach_image;
+
+    await pool.query(
+      `UPDATE about_us SET
+         hero_title = ?, hero_image = ?, hero_img_alt_text = ?,
+         intro_content = ?, video_url = ?,
+         global_reach_text = ?, global_reach_image = ?, global_reach_img_alt_text = ?,
+         why_choose_title = ?, status = ?,
+         meta_title = ?, meta_keyword = ?, meta_description = ?,
+         meta_schema = ?, meta_canonical = ?
+       WHERE id = ?`,
+      [
+        hero_title,
+        hero_image,
+        hero_img_alt_text,
+        intro_content,
+        video_url,
+        global_reach_text,
+        global_reach_image,
+        global_reach_img_alt_text,
+        why_choose_title,
+        status ?? 1,
+        meta_title,
+        meta_keyword,
+        meta_description,
+        meta_schema,
+        meta_canonical,
+        id,
+      ]
+    );
+
+    // the update worked, so remove the replaced files
+    if (heroFile) deleteImage(old.hero_image);
+    if (globalFile) deleteImage(old.global_reach_image);
+    return res.status(200).json({ success: true, message: "About Us updated successfully" });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ success: false, message: "Update failed" });
+  }
+};
+
+// edit update one about-us tab
+export const updateAboutTab = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const [rows] = await pool.query("SELECT * FROM about_us_points WHERE id = ?", [id]);
+    if (rows.length === 0) {
+      return res.status(404).json({ success: false, message: "Tab not found" });
+    }
+    const old = rows[0];
+    const { title_name, img_alt, description, point_icon, sort_order, status } = req.body;
+
+    if (!title_name || !title_name.trim()) {
+      return res.status(400).json({ success: false, message: "Title name is required" });
+    }
+
+    const points = JSON.parse(req.body.points || "[]").filter((p) => p.trim() !== "");
+    const file = req.file;
+    const image = file ? file.filename : old.image;
+
+    await pool.query(
+      `UPDATE about_us_points SET
+         title_name = ?, image = ?, img_alt = ?, description = ?,
+         points = ?, point_icon = ?, sort_order = ?, status = ?
+       WHERE id = ?`,
+      [
+        title_name,
+        image,
+        img_alt,
+        description,
+        JSON.stringify(points),
+        point_icon || "check",
+        sort_order ?? 0,
+        status ?? 1,
+        id,
+      ]
+    );
+    if (file) deleteImage(old.image);
+      return res.status(200).json({ success: true, message: "Tab updated successfully" });
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({ success: false, message: "Update failed" });
+    }
+};
+
+// Delete one about-us tab
+export const deleteAboutTab = async (req, res) => {
+    try {
+      const { id } = req.params;
+      const [rows] = await pool.query("SELECT image FROM about_us_points WHERE id = ?", [id]);
+      if (rows.length === 0) {
+        return res.status(404).json({ success: false, message: "Tab not found" });
+      }
+      await pool.query("DELETE FROM about_us_points WHERE id = ?", [id]);
+      deleteImage(rows[0].image);
+      return res.status(200).json({ success: true, message: "Tab deleted successfully" });
+    } catch (error) {
+      console.error(error);
+      return res.status(500).json({ success: false, message: "Delete failed" });
+    }
 };
