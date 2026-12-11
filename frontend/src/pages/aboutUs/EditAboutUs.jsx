@@ -99,8 +99,8 @@ function EditAboutUs({ about, onCancel, onSuccess }) {
         <button
           type="button"
           onClick={onCancel}
-          className="flex items-center gap-2 rounded border border-gray-300 bg-[#8d8484] px-4 py-2 text-sm font-bold text-white hover:bg-gray-100"
-        >
+          className="btn btn-back"     
+          >
           <ArrowLeft size={16} />
           Back
         </button>
@@ -254,8 +254,8 @@ function EditAboutUs({ about, onCancel, onSuccess }) {
           <button
             type="button"
             onClick={onCancel}
-            className="flex items-center gap-2 rounded border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-          >
+            className="btn btn-cancel"   
+             >
             <X size={16} />
             Cancel
           </button>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Save, X, ArrowLeft } from "lucide-react";
+import { Save, X, ArrowLeft, Plus  } from "lucide-react";
 import ImageUpload from "../../components/ImageUpload";
 import IconPicker from "../../components/IconPicker";
 import api from "../../services/api";
@@ -89,8 +89,8 @@ function AddAboutTab({ nextSort, onCancel, onSuccess }) {
         <button
           type="button"
           onClick={onCancel}
-          className="flex items-center gap-2 rounded border border-gray-300 bg-[#8d8484] px-4 py-2 text-sm font-bold text-white hover:bg-gray-100"
-        >
+          className="btn btn-back"
+          >
           <ArrowLeft size={16} />
           Back
         </button>
@@ -185,21 +185,24 @@ function AddAboutTab({ nextSort, onCancel, onSuccess }) {
                       className={inputClass(false)}
                     />
                     <button
-                      type="button"
-                      onClick={() => removePoint(i)}
-                      className="px-1 py-2 text-gray-500 hover:text-red-600"
+                    type="button"
+                    onClick={addPoint}
+                    className="btn btn-primary btn-icon"
+                    title="Add point"
                     >
-                      <X size={18} />
+                    <Plus size={18} />
+                    </button>
+                    <button
+                    type="button"
+                    onClick={() => removePoint(i)}
+                    disabled={points.length === 1}
+                    className="btn btn-delete btn-icon"
+                    title="Remove point"
+                    >
+                    <X size={18} />
                     </button>
                   </div>
                 ))}
-                <button
-                  type="button"
-                  onClick={addPoint}
-                  className="rounded bg-brand px-3 py-2 text-sm text-white hover:bg-brand-dark"
-                >
-                  Add Point
-                </button>
               </div>
             </div>
           </div>
@@ -217,7 +220,7 @@ function AddAboutTab({ nextSort, onCancel, onSuccess }) {
           <button
             type="button"
             onClick={onCancel}
-            className="flex items-center gap-2 rounded border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+             className="btn btn-cancel"   
           >
             <X size={16} />
             Cancel

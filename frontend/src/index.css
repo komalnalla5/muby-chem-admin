@@ -28,3 +28,64 @@
     border-radius: 4px;
     object-fit: cover;
 }
+
+/* button design dec11 */
+/* ===== Global buttons ===== */
+.btn.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: 2px solid transparent;
+  border-radius: 0.5rem;
+  padding: 0.5rem 1.25rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: background-color 0.15s, box-shadow 0.15s, transform 0.15s, opacity 0.15s;
+}
+.btn.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.btn.btn-primary {
+  background-color: var(--color-brand);
+  color: #fff;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
+}
+.btn.btn-primary:hover:not(:disabled) {
+  background-color: var(--color-brand-dark);
+  transform: translateY(-1px);
+}
+
+.btn.btn-cancel {
+  background-color: #fff;
+  color: var(--color-brand);
+  border-color: var(--color-brand);
+}
+.btn.btn-cancel:hover:not(:disabled) { background-color: var(--color-brand-light); }
+.btn.btn-back {
+  background-color: #8a8a8a !important;
+  color: #fff !important;
+  border: 2px solid #8a8a8a !important;
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
+}
+.btn.btn-back:hover,
+.btn.btn-back:focus-visible {
+  background-color: #5f5f5f !important;
+  border-color: #5f5f5f !important;
+  color: #fff !important;
+  box-shadow: 0 4px 10px rgb(0 0 0 / 0.3);
+}
+
+.btn.btn-edit { background-color: #6b96bb; color: #fff; }
+.btn.btn-edit:hover:not(:disabled) { background-color: #80a9cc; }
+.btn.btn-delete { background-color: #e1374e; color: #fff; }
+.btn.btn-delete:hover:not(:disabled) { background-color: #f35f5f; }
+
+.btn.btn-lg { padding: 0.75rem 2rem; font-size: 1.05rem; }
+
+.btn.btn-icon {
+  padding: 0.5rem;
+  width: 2rem;
+  height: 2rem;
+}
