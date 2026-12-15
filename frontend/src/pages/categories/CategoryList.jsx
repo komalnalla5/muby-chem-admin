@@ -179,7 +179,7 @@ function CategoryList() {
           <div className="flex items-end gap-2">
             <button
               type="submit"
-              className="flex items-center gap-2 rounded bg-brand px-4 py-2 text-sm text-white hover:bg-brand-dark"
+              className="btn btn-search"
             >
               <Search size={16} />
               Search
@@ -187,10 +187,10 @@ function CategoryList() {
             <button
               type="button"
               onClick={handleReset}
-              className="flex items-center gap-2 rounded border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+              className="btn btn-reset"
             >
               <X size={16} />
-              Cancel
+              Reset
             </button>
           </div>
         </div>

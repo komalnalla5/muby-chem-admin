@@ -5,6 +5,7 @@ import ImageUpload from "../../components/ImageUpload";
 import IconPicker from "../../components/IconPicker";
 import api from "../../services/api";
 
+// Company Add form
 
 function Field({ label, required, error, children }) {
   return (

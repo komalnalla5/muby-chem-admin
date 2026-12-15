@@ -2,6 +2,8 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 
+
+// Multer upload functions. Saves images to BANNER_UPLOAD_DIR.
 export const aboutUploadDir =
   process.env.BANNER_UPLOAD_DIR || path.join(process.cwd(), "uploads", "banners");
 fs.mkdirSync(aboutUploadDir, { recursive: true });
@@ -65,6 +67,32 @@ export const uploadTabImages = (req, res, next) => {
 // reads one file from the field "tab_image"
 export const uploadTabImage = (req, res, next) => {
   upload.single("tab_image")(req, res, (err) => {
+    if (err) {
+      const message =
+        err.code === "LIMIT_FILE_SIZE" ? "Image must be under 1 MB" : err.message;
+      return res.status(400).json({ success: false, message });
+    }
+    next();
+  });
+};
+
+// reads one file from the field "mfg_banner_img"
+export const uploadMfgImage = (req, res, next) => {
+  upload.single("mfg_banner_img")(req, res, (err) => {
+    if (err) {
+      const message =
+        err.code === "LIMIT_FILE_SIZE" ? "Image must be under 1 MB" : err.message;
+      return res.status(400).json({ success: false, message });
+    }
+    next();
+  });
+};
+
+
+export const uploadRdImage = (req, res, next) => {
+  console.log("multer calling", req.rnd_banner_img);
+  
+  upload.single("rnd_banner_img")(req, res, (err) => {
     if (err) {
       const message =
         err.code === "LIMIT_FILE_SIZE" ? "Image must be under 1 MB" : err.message;

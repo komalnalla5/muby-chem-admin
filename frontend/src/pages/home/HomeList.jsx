@@ -137,7 +137,7 @@ function HomeList() {
             href="https://www.mubychem.in"
             target="_blank"
             rel="noreferrer"
-            className="flex items-center gap-2 rounded border border-gray-300 bg-white px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+           className="btn btn-outline"
           >
             <Eye size={16} />
             View site

@@ -5,6 +5,8 @@ import IconPicker from "../../components/IconPicker";
 import api from "../../services/api";
 import { BANNER_URL } from "../../config";
 
+// Edit one tab section.
+
 function Field({ label, required, error, children }) {
   return (
     <div>
@@ -216,7 +218,7 @@ function EditAboutTab({ tab, onCancel, onSuccess }) {
             <button
               type="button"
               onClick={onCancel}
-              className="btn btn-cancel"   
+             className="btn btn-cancel"  
               >
               <X size={16} />
               Cancel

@@ -1,16 +1,18 @@
 import { useEffect, useState } from "react";
 import api from "../../services/api";
+import { useNavigate } from "react-router-dom";
 import { BANNER_URL } from "../../config";
 import AddAboutUs from "./AddAboutUs";
 import EditAboutUs from "./EditAboutUs";
 import EditAboutTab from "./EditAboutTab";
 import AddAboutTab from "./AddAboutTab";
-import { Video } from "lucide-react";
+import { Video, Eye } from "lucide-react";
 import Swal from "sweetalert2";
 const label = "text-sm font-medium text-slate-1000";
 const value = "mt-0.5 text-sm text-slate-800";
 const card = "rounded-2xl border border-slate-200 bg-white p-6 shadow-sm";
 
+// Company Overview View page.
 const StatusBadge = ({ status }) => (
   <span
     className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
@@ -31,13 +33,13 @@ const Field = ({ title, children }) => (
 
 function AboutUs() {
   const [about, setAbout] = useState(null);
+  const navigate = useNavigate();
   const [tabs, setTabs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
   const [editTab, setEditTab] = useState(null);
   const [showAddTab, setShowAddTab] = useState(false);
-
   const loadAboutUs = async () => {
     try {
       const res = await api.get("/about-us");
@@ -54,111 +56,94 @@ function AboutUs() {
     loadAboutUs();
   }, []);
 
-const handleDeleteTab = async (tab) => {
-  const result = await Swal.fire({
-    title: "Are you sure?",
-    text: `Delete "${tab.title_name}"? This cannot be undone.`,
-    icon: "warning",
-    showCancelButton: true,
-    confirmButtonColor: "#7b3031",
-    cancelButtonColor: "#6b7280",
-    confirmButtonText: "Yes, delete it",
-    cancelButtonText: "No",
-  });
-  if (!result.isConfirmed) return;
-
-  try {
-    await api.delete(`/about-us/tabs/${tab.id}`);
-    await Swal.fire({
-      title: "Deleted!",
-      text: "The tab has been deleted.",
-      icon: "success",
+  const handleDeleteTab = async (tab) => {
+    const result = await Swal.fire({
+      title: "Are you sure?",
+      text: `Delete "${tab.title_name}"? This cannot be undone.`,
+      icon: "warning",
+      showCancelButton: true,
       confirmButtonColor: "#7b3031",
-      timer: 1500,
+      cancelButtonColor: "#6b7280",
+      confirmButtonText: "Yes, delete it",
+      cancelButtonText: "No",
     });
-    loadAboutUs();
-  } catch (error) {
-    console.log(error);
-    Swal.fire({
-      title: "Error",
-      text: error.response?.data?.message || "Failed to delete tab",
-      icon: "error",
-      confirmButtonColor: "#7b3031",
-    });
-  }
-};
-  if (loading) return <p>Loading...</p>;
+    if (!result.isConfirmed) return;
 
-  if (!about && showForm) {
+    try {
+      await api.delete(`/about-us/tabs/${tab.id}`);
+      await Swal.fire({
+        title: "Deleted!",
+        text: "The tab has been deleted.",
+        icon: "success",
+        confirmButtonColor: "#7b3031",
+        timer: 1500,
+      });
+      loadAboutUs();
+    } catch (error) {
+      console.log(error);
+      Swal.fire({
+        title: "Error",
+        text: error.response?.data?.message || "Failed to delete tab",
+        icon: "error",
+        confirmButtonColor: "#7b3031",
+      });
+    }
+  };
+   if (loading) return <p>Loading...</p>;
+  // Company has data only when hero_title is filled (the row can exist without it)
+  const hasData = Boolean(about?.hero_title);
+
+  // 1) no Company data: open the Add form straight away
+  if (!hasData) {
     return (
       <AddAboutUs
-        onCancel={() => setShowForm(false)}
+        onCancel={() => navigate("/aboutus")}
+        onSuccess={() => navigate("/aboutus")}
+      />
+    );
+  }
+
+  // 2) Edit the main section
+  if (showEdit) {
+    return (
+      <EditAboutUs
+        about={about}
+        onCancel={() => setShowEdit(false)}
         onSuccess={() => {
-          setShowForm(false);
+          setShowEdit(false);
           loadAboutUs();
         }}
       />
     );
   }
 
-  if (about && showEdit) {
-  return (
-    <EditAboutUs
-      about={about}
-      onCancel={() => setShowEdit(false)}
-      onSuccess={() => {
-        setShowEdit(false);
-        loadAboutUs();
-      }}
-    />
-  );
-}
+  // 3) Edit one tab
+  if (editTab) {
+    return (
+      <EditAboutTab
+        tab={editTab}
+        onCancel={() => setEditTab(null)}
+        onSuccess={() => {
+          setEditTab(null);
+          loadAboutUs();
+        }}
+      />
+    );
+  }
 
-if (editTab) {
-  return (
-    <EditAboutTab
-      tab={editTab}
-      onCancel={() => setEditTab(null)}
-      onSuccess={() => {
-        setEditTab(null);
-        loadAboutUs();
-      }}
-    />
-  );
-}
-
-if (showAddTab) {
-  return (
-    <AddAboutTab
-      nextSort={tabs.length + 1}
-      onCancel={() => setShowAddTab(false)}
-      onSuccess={() => {
-        setShowAddTab(false);
-        loadAboutUs();
-      }}
-    />
-  );
-}
-
-if (!about) {
-  return (
-    <div className="rounded-2xl border bg-white p-10 text-center shadow-sm">
-      <h2 className="text-xl font-semibold text-slate-900">
-        No About Us content yet
-      </h2>
-      <p className="mt-2 text-slate-500">
-        Add About Us content to show it on your website.
-      </p>
-      <button
-        onClick={() => setShowForm(true)}
-        // className="mt-6 rounded-lg bg-[#7b3031] px-5 py-2 text-white hover:opacity-90"
-        className="btn btn-primary mt-6"
-      >
-        Add About Us
-      </button>
-    </div>
-  );
-}
+  // 4) Add one tab
+  if (showAddTab) {
+    return (
+      <AddAboutTab
+        nextSort={tabs.length + 1}
+        onCancel={() => setShowAddTab(false)}
+        onSuccess={() => {
+          setShowAddTab(false);
+          loadAboutUs();
+        }}
+      />
+    );
+  }
 
   const sortedTabs = [...tabs].sort((a, b) => a.sort_order - b.sort_order);
 
@@ -168,12 +153,17 @@ if (!about) {
       <div className="flex items-center justify-between">
       <h1 className="text-2xl font-bold text-brand">About Us</h1>
         <div className="flex items-center gap-2">
-          <StatusBadge status={about.status} />
           <button
             onClick={() => setShowEdit(true)}
             className="btn btn-primary"
           >
             Edit
+          </button>
+           <button
+            onClick={() => navigate("/aboutus")}
+              className="btn btn-back"
+             >
+            Back
           </button>
         </div>
       </div>
@@ -185,7 +175,8 @@ if (!about) {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/10" />
         <div className="absolute inset-x-0 bottom-0 p-6 text-white md:p-8">
-          <p className="text-sm text-white/80">About Us</p>
+          <StatusBadge status={about.status} />
+          <p className="text-sm text-white/80 pt-1.5 ">About Us</p>
           <h1 className="mt-1 text-2xl font-bold md:text-4xl">
             {about.hero_title}
           </h1>
@@ -249,16 +240,17 @@ if (!about) {
       {/* TABS */}
       <div className="flex items-center justify-between pt-2">
         <div className="flex items-baseline gap-3">
-        <h1 className="text-2xl font-bold text-brand">Tabs Section </h1>
+        <h1 className="text-2xl font-bold text-brand">Tabs Section ok </h1>
         </div>
         <div className="flex items-baseline gap-3" >
-          <a
+           <a
             href="https://mubychem.in/about"
             target="_blank"
-            rel="noopener noreferrer"
-            className="text-blue-600 underline hover:text-blue-800"
+            rel="noreferrer"
+           className="btn btn-outline"
           >
-            Visit Site
+            <Eye size={16} />
+            View site
           </a>
           <button
             onClick={() => setShowAddTab(true)}

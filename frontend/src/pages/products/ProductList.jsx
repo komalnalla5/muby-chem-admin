@@ -136,15 +136,14 @@ function ProductList() {
     <div>
       <div className="mb-4 flex items-center justify-between">
         <h1 className="text-2xl font-bold text-brand">Products</h1>
-            <Link
-                to="/products/add"
-                className="flex items-center gap-2 rounded bg-brand px-4 py-2 text-sm text-white hover:bg-brand-dark"
-            >
-                <Plus size={16} />
-                Add Product
-            </Link>
+          <Link
+              to="/products/add"
+              className="flex items-center gap-2 rounded bg-brand px-4 py-2 text-sm text-white hover:bg-brand-dark"
+          >
+              <Plus size={16} />
+              Add Product
+          </Link>
         </div>
-
       {/* Filter form */}
       <form
         onSubmit={handleSearch}
@@ -200,7 +199,7 @@ function ProductList() {
           <div className="flex items-end gap-2">
             <button
               type="submit"
-              className="flex items-center gap-2 rounded bg-brand px-4 py-2 text-sm text-white hover:bg-brand-dark"
+               className="btn btn-search"
             >
               <Search size={16} />
               Search
@@ -208,10 +207,10 @@ function ProductList() {
             <button
               type="button"
               onClick={handleReset}
-              className="flex items-center gap-2 rounded border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+              className="btn btn-reset"
             >
               <X size={16} />
-              Cancel
+              Reset 
             </button>
           </div>
         </div>
@@ -310,22 +309,21 @@ function ProductList() {
                         <Link
                         to={`/products/view/${p.id}`}
                         title="View"
-                        className="rounded-md bg-green-600 p-2 text-white hover:bg-green-700"
+                        className="rounded-md bg-orange-50 p-2 text-orange-600 hover:bg-orange-600 hover:text-white"
                         >
                         <Eye size={18} />
                         </Link>
                         <Link
                         to={`/products/edit/${p.id}`}
                         title="Edit"
-                        className="rounded-md bg-[#1f71f3] p-2 text-white hover:bg-[#1a5fd1]"
-                        >
+                        className="rounded bg-blue-50 p-2 text-blue-600 hover:bg-blue-600 hover:text-white">
                         <Pencil size={18} />
                         </Link>
                         <button
                         type="button"
                         onClick={() => handleDelete(p)}
                         title="Delete"
-                        className="rounded-md bg-red-600 p-2 text-white hover:bg-red-700"
+                        className="rounded bg-red-50 p-2 text-red-600 hover:bg-red-600 hover:text-white"
                         >
                         <Trash2 size={18} />
                         </button>

@@ -4,6 +4,8 @@ import ImageUpload from "../../components/ImageUpload";
 import IconPicker from "../../components/IconPicker";
 import api from "../../services/api";
 
+// Add one new tab
+
 function Field({ label, required, error, children }) {
   return (
     <div>
@@ -35,7 +37,6 @@ function AddAboutTab({ nextSort, onCancel, onSuccess }) {
     status: 1,
   });
   const [points, setPoints] = useState([""]);
-
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
     setErrors({ ...errors, [e.target.name]: "" });
@@ -212,15 +213,15 @@ function AddAboutTab({ nextSort, onCancel, onSuccess }) {
           <button
             type="submit"
             disabled={saving}
-            className="flex items-center gap-2 rounded bg-brand px-4 py-2 text-sm text-white hover:bg-brand-dark disabled:opacity-60"
-          >
+            className="btn-update"
+            >
             <Save size={16} />
             {saving ? "Saving..." : "Save"}
           </button>
           <button
             type="button"
             onClick={onCancel}
-             className="btn btn-cancel"   
+            className="btn btn-cancel"   
           >
             <X size={16} />
             Cancel

@@ -5,6 +5,8 @@ import ImageUpload from "../../components/ImageUpload";
 import api from "../../services/api";
 import { BANNER_URL } from "../../config";
 
+
+// Company Edit form
 function Field({ label, required, error, children }) {
   return (
     <div>
@@ -102,7 +104,7 @@ function EditAboutUs({ about, onCancel, onSuccess }) {
           className="btn btn-back"     
           >
           <ArrowLeft size={16} />
-          Back
+          Back 
         </button>
       </div>
       <form onSubmit={handleSubmit}>
@@ -246,15 +248,15 @@ function EditAboutUs({ about, onCancel, onSuccess }) {
           <button
             type="submit"
             disabled={saving}
-            className="flex items-center gap-2 rounded bg-brand px-4 py-2 text-sm text-white hover:bg-brand-dark disabled:opacity-60"
-          >
+            className="btn-update"
+            >
             <Save size={16} />
             {saving ? "Saving..." : "Update"}
           </button>
           <button
             type="button"
             onClick={onCancel}
-            className="btn btn-cancel"   
+            className="btn btn-cancel"  
              >
             <X size={16} />
             Cancel
