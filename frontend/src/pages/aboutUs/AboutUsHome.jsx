@@ -185,13 +185,30 @@ function AboutUsHome() {
                         View
                       </button>
                       )}
-                      <button
-                      //  onClick={() => navigate(`${s.path}?edit=1`)}
+                      {/*<button
                         onClick={() => setShowEdit(true)}
                         className="rounded-lg bg-[#6b96bb] px-4 py-1 text-[15px] font-bold text-white hover:bg-[#80a9cc]"
                       >
                         Edit
-                      </button>
+                      </button> */}
+
+                      {/* start */}
+                      {s.key === "company" ? (
+                        <button
+                          onClick={() => setShowEdit(true)}
+                          className="rounded-lg bg-[#6b96bb] px-4 py-1 text-[15px] font-bold text-white hover:bg-[#80a9cc]"
+                        >
+                          Edit
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() => navigate(`${s.path}?edit=1`)}
+                          className="rounded-lg bg-[#6b96bb] px-4 py-1 text-[15px] font-bold text-white hover:bg-[#80a9cc]"
+                        >
+                          Edit
+                        </button>
+                      )}
+                      {/* end */}
                       <button
                         onClick={() => handleDelete(s)}
                         className="rounded-lg bg-[#e1374e] px-4 py-1 text-[15px] font-bold text-white hover:bg-[#f35f5f]"
