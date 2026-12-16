@@ -147,8 +147,8 @@ function AddCategory() {
         <div className="flex gap-2">
           <Link
             to="/categories"
-            className="flex items-center gap-2 rounded border border-gray-300 px-4 py-2 text-sm font-bold text-white hover:bg-gray-100 bg-[#8d8484]"
-          >
+            className="btn btn-back"
+             >
             <ArrowLeft size={16} />
             Back
           </Link>
@@ -312,14 +312,14 @@ function AddCategory() {
           <button
             type="submit"
             disabled={saving}
-            className="flex items-center gap-2 rounded bg-brand px-4 py-2 text-sm text-white hover:bg-brand-dark disabled:opacity-60"
+            className="btn-update"
           >
             <Save size={16} />
             {saving ? "Saving..." : "Save"}
           </button>
           <Link
             to="/categories"
-            className="flex items-center gap-2 rounded border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+            className="btn btn-cancel"
           >
             <X size={16} />
             Cancel

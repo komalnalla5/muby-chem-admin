@@ -566,15 +566,15 @@ const validate = () => {
          <button
           type="submit"
           disabled={saving || careerState !== "ready"}
-          className="flex items-center gap-2 rounded bg-brand px-4 py-2 text-sm text-white hover:bg-brand-dark disabled:opacity-60"
+          className="btn-update"
         >
           <Save size={16} />
           {saving ? "Saving..." : isEdit ? "Update" : "Save"}
         </button>
           <Link
             to="/home"
-            className="flex items-center gap-2 rounded border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
-          >
+            className="btn btn-cancel"
+            >
             <X size={16} />
             Cancel
           </Link>

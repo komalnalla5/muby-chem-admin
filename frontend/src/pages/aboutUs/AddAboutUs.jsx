@@ -5,6 +5,7 @@ import ImageUpload from "../../components/ImageUpload";
 import IconPicker from "../../components/IconPicker";
 import api from "../../services/api";
 
+// Company Add form
 
 function Field({ label, required, error, children }) {
   return (
@@ -23,12 +24,10 @@ const inputClass = (hasError) =>
     hasError ? "border-red-500" : "border-gray-300"
   }`;
 
-
 function AddAboutUs({ onCancel, onSuccess }) {
   const [introImageFile, setIntroImageFile] = useState(null);
   const [heroImageFile, setHeroImageFile] = useState(null);
   const [errors, setErrors] = useState({});
-  
   // about us point section
    const emptyTab = {
       title_name: "",
@@ -164,11 +163,11 @@ function AddAboutUs({ onCancel, onSuccess }) {
         <button
           type="button"
           onClick={onCancel}
-          className="flex items-center gap-2 rounded border border-gray-300 bg-[#8d8484] px-4 py-2 text-sm font-bold text-white hover:bg-gray-100"
+          className="btn btn-back"
         >
           <ArrowLeft size={16} />
           Back
-        </button>
+        </button>   
       </div>
       <form onSubmit={handleSubmit}>
        <div className={card}>
@@ -388,22 +387,39 @@ function AddAboutUs({ onCancel, onSuccess }) {
                         className={inputClass(false)}
                       />
                       {/* remove */}
-                      <button
+                      {/* <button
                         type="button"
                         onClick={() => removePoint(index, pIndex)}
                         className="px-1 py-2 text-gray-500 hover:text-red-600"
                       >
                         <X size={18} />
-                      </button>
+                      </button> */}
+                      <button
+                      type="button"
+                       onClick={() => addPoint(index)}
+                      className="btn btn-primary btn-icon"
+                      title="Add point"
+                    >
+                      <Plus size={18} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => removePoint(index, pIndex)}
+                      className="btn btn-delete btn-icon"
+                      title="Remove point"
+                    >
+                      <X size={18} />
+                    </button>
                     </div>
                   ))}
-                  <button
+                  {/* <button
                     type="button"
                     onClick={() => addPoint(index)}
-                    className="flex items-center gap-1 rounded bg-brand px-3 py-2 text-sm text-white hover:bg-brand-dark"
+                    className="btn.btn-primary"
+                    
                   >
                      Add Point
-                  </button>
+                  </button> */}
                 </div>
               </div>
               </div>
@@ -444,7 +460,7 @@ function AddAboutUs({ onCancel, onSuccess }) {
         <button
           type="button"
           onClick={onCancel}
-          className="flex items-center gap-2 rounded border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+          className="btn btn-cancel"   
         >
           <X size={16} />
           Cancel

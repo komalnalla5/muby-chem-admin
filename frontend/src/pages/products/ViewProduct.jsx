@@ -49,12 +49,12 @@ function ViewProduct() {
   return (
     <div>
       <div className="mb-4 flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-brand">Product Details kk</h1>
+        <h1 className="text-2xl font-bold text-brand">Product Details</h1>
         <div className="flex gap-2">
           <Link
             to="/products"
-            className="flex items-center gap-2 rounded border border-gray-300 px-4 py-2 text-sm font-bold text-white hover:bg-gray-100 bg-[#8d8484]"
-          >
+            className="btn btn-back"
+            >
             <ArrowLeft size={16} />
             Back
           </Link>

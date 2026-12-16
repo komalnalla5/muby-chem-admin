@@ -13,7 +13,7 @@ import AddProduct from "./pages/products/AddProduct";
 import EditProduct from "./pages/products/EditProduct";
 import HomeList from  "./pages/home/HomeList";
 import HomeForm from  "./pages/home/HomeForm";
-import List from  "./pages/aboutUs/AboutUs";
+// import List from  "./pages/aboutUs/AboutUs";
 import Career from "./pages/career/career";
 import AddJob from "./pages/career/Addjob";
 import EditJob from "./pages/career/EditJob";
@@ -22,6 +22,14 @@ import BusinessUnits from "./pages/career/BusinessUnits";
 import BusinessUnitForm from "./pages/career/BusinessUnitForm";
 import CareerApplications from "./pages/career/CareerApplications";
 import ViewCareerApplication from "./pages/career/ViewCareerApplication";
+// import List from  "./pages/aboutUs/AboutUs";
+import AboutUs from "./pages/aboutUs/AboutUs";
+import AboutUsHome from "./pages/aboutUs/AboutUsHome";
+import Manufacturing from "./pages/aboutUs/Manufacturing";
+import Researchdev from "./pages/aboutUs/ResearchDev";
+
+
+
 
 // sidebar menu on click open page wich added here
 function App() {
@@ -48,7 +56,11 @@ function App() {
         <Route path="/home/edit/:id" element={<HomeForm />} />
 
         {/* about-us */}
-        <Route path="/aboutus" element={<List />} />
+        {/* <Route path="/aboutus" element={<List />} /> */}
+        <Route path="/aboutus" element={<AboutUsHome />} />
+        <Route path="/aboutus/company" element={<AboutUs />} />
+        <Route path="/aboutus/manufacturing" element={<Manufacturing />} />
+        <Route path="/aboutus/research" element={<Researchdev />} />
         
         {/* career */}
         <Route path="/career" element={<Career />} />
