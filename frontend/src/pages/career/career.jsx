@@ -4,7 +4,7 @@ import { Search, X, Plus, Trash2, Pencil, Eye , FolderKanban, MailQuestionMark }
 import Swal from "sweetalert2";
 import api from "../../services/api";
 
-const emptyFilters = { search: "", location: "", status: "" };
+const emptyFilters = { search: "", location: "", business_unit_id: "", status: "" };
 const pageSize = 10;
 
 function Career() {
@@ -18,6 +18,8 @@ function Career() {
   const [applied, setApplied] = useState(emptyFilters);
   const [reload, setReload] = useState(0);
   const [newCount, setNewCount] = useState(0);
+  const [locations, setLocations] = useState([]);
+  const [businessUnits, setBusinessUnits] = useState([]);
 
 // count of new applications for the badge
 useEffect(() => {
@@ -52,6 +54,22 @@ useEffect(() => {
     };
     loadJobs();
   }, [applied, page, reload]);
+
+  useEffect(() => {
+  const loadOptions = async () => {
+    try {
+      const [locRes, buRes] = await Promise.all([
+        api.get("/career/locations"),
+        api.get("/career/business-units"),
+      ]);
+      setLocations(locRes.data.data);
+      setBusinessUnits(buRes.data.data);
+    } catch (err) {
+      console.error("Load filter options error:", err);
+    }
+  };
+  loadOptions();
+}, [reload]);
 
   const handleChange = (e) => {
     setFilters({ ...filters, [e.target.name]: e.target.value });
@@ -148,29 +166,48 @@ useEffect(() => {
 
       {/* Filter form */}
       <form onSubmit={handleSearch} className="mb-4 rounded-lg bg-white p-4 shadow">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">Job Title</label>
-            <input
-              type="text"
-              name="search"
-              value={filters.search}
-              onChange={handleChange}
-              placeholder="Search by job title..."
-              className={inputClass}
-            />
-          </div>
-          <div>
-            <label className="mb-1 block text-sm font-medium text-gray-700">Location</label>
-            <input
-              type="text"
-              name="location"
-              value={filters.location}
-              onChange={handleChange}
-              placeholder="Search by location..."
-              className={inputClass}
-            />
-          </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+           <div>
+              <label className="mb-1 block text-sm font-medium text-gray-700">Job Title</label>
+              <input
+                type="text"
+                name="search"
+                value={filters.search}
+                onChange={handleChange}
+                placeholder="Search by job title..."
+                className={inputClass}
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-sm font-medium text-gray-700">Business Unit</label>
+              <select
+                name="business_unit_id"
+                value={filters.business_unit_id}
+                onChange={handleChange}
+                className={`${inputClass} bg-white`}
+              >
+                <option value="">All</option>
+                {businessUnits.map((b) => (
+                  <option key={b.id} value={b.id}>{b.title}</option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-sm font-medium text-gray-700">Location</label>
+              <select
+                name="location"
+                value={filters.location}
+                onChange={handleChange}
+                className={`${inputClass} bg-white`}
+              >
+                <option value="">All</option>
+                {locations.map((loc) => (
+                  <option key={loc} value={loc}>{loc}</option>
+                ))}
+              </select>
+            </div>
           <div>
             <label className="mb-1 block text-sm font-medium text-gray-700">Status</label>
             <select

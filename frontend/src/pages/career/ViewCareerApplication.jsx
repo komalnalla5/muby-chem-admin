@@ -252,11 +252,10 @@ function ViewCareerApplication() {
           </Info>
           <Info label="City">{app.city}</Info>
           <Info label="Country">{app.country}</Info>
-          <Info label="IP Address">{app.ip_address}</Info>
           <Info label="Last Updated">{formatDateTime(app.updated_at)}</Info>
         </div>
         <p className="mt-4 text-xs text-gray-500">
-          City and country come from the applicant's IP address and are approximate.
+         City and country were provided by the applicant.
         </p>
       </div>
 

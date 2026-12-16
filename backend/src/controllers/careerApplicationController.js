@@ -31,7 +31,7 @@ export const getApplications = async (req, res) => {
     const dateFrom = (req.query.date_from || "").trim();
     const dateTo = (req.query.date_to || "").trim();
 
-    const where = ["a.deleted_at IS NULL"];
+    const where = ["1=1"];
     const params = [];
 
     if (search) {
@@ -74,7 +74,7 @@ export const getApplications = async (req, res) => {
               ${statusSql("a")} AS application_status,
               a.created_at,
               (SELECT COUNT(*) FROM career_applications o
-                WHERE o.email = a.email AND o.id <> a.id AND o.deleted_at IS NULL) AS other_count
+                WHERE o.email = a.email AND o.id <> a.id) AS other_count
          FROM career_applications a
          LEFT JOIN career_jobs j ON j.id = a.job_id
         WHERE ${whereSql}
@@ -111,10 +111,10 @@ export const getApplicationById = async (req, res) => {
               SUBSTRING_INDEX(a.resume_path, '/', -1) AS resume_original_name,
               NULL AS message,
               ${statusSql("a")} AS application_status,
-              a.ip_address, a.created_at, a.updated_at
+                a.created_at, a.updated_at
          FROM career_applications a
          LEFT JOIN career_jobs j ON j.id = a.job_id
-        WHERE a.id = ? AND a.deleted_at IS NULL`,
+                WHERE a.id = ?`,
       [id]
     );
     if (rows.length === 0) {
@@ -130,7 +130,7 @@ export const getApplicationById = async (req, res) => {
               o.created_at
          FROM career_applications o
          LEFT JOIN career_jobs j ON j.id = o.job_id
-        WHERE o.email = ? AND o.id <> ? AND o.deleted_at IS NULL
+          WHERE o.email = ? AND o.id <> ?
         ORDER BY o.created_at DESC`,
       [application.email, id]
     );
@@ -156,7 +156,7 @@ export const updateApplicationStatus = async (req, res) => {
     }
 
     const [result] = await pool.query(
-      "UPDATE career_applications SET status = ? WHERE id = ? AND deleted_at IS NULL",
+      "UPDATE career_applications SET status = ? WHERE id = ?",
       [statusIndex, id]
     );
     if (result.affectedRows === 0) {
@@ -170,7 +170,7 @@ export const updateApplicationStatus = async (req, res) => {
   }
 };
 
-// Soft delete
+// Permanent delete
 export const deleteApplication = async (req, res) => {
   try {
     const id = parseId(req.params.id);
@@ -179,14 +179,14 @@ export const deleteApplication = async (req, res) => {
     }
 
     const [result] = await pool.query(
-      "UPDATE career_applications SET deleted_at = NOW() WHERE id = ? AND deleted_at IS NULL",
+      "DELETE FROM career_applications WHERE id = ?",
       [id]
     );
     if (result.affectedRows === 0) {
       return res.status(404).json({ success: false, message: "Application not found" });
     }
 
-    res.json({ success: true, message: "Application moved to trash" });
+       res.json({ success: true, message: "Application deleted permanently" });
   } catch (err) {
     console.error("deleteApplication error:", err);
     res.status(500).json({ success: false, message: "Failed to delete application" });
@@ -197,7 +197,7 @@ export const deleteApplication = async (req, res) => {
 export const getNewApplicationCount = async (req, res) => {
   try {
     const [rows] = await pool.query(
-      "SELECT COUNT(*) AS total FROM career_applications WHERE status = 0 AND deleted_at IS NULL"
+      "SELECT COUNT(*) AS total FROM career_applications WHERE status = 0"
     );
     res.json({ success: true, data: { count: rows[0].total } });
   } catch (err) {

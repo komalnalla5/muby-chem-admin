@@ -10,7 +10,7 @@ const emptyForm = {
   location: "",
   shift_timing: "",
   status: "1",
-  sort_order: "0",
+  sort_order: "1",
   job_description: "",
   responsibilities: "",
   qualifications: "",
@@ -21,7 +21,7 @@ const emptyForm = {
 
 function Field({ name, label, required, error, children }) {
   return (
-    <div data-field={name}>
+    <div data-field={name} className="min-w-0">
       <label className="mb-1 block text-sm font-medium text-gray-700">
         {label} {required && <span className="text-red-600">*</span>}
       </label>
@@ -40,6 +40,10 @@ function EditorField({ name, label, required, error, value, onChange, placeholde
     </Field>
   );
 }
+
+// true when a Quill editor holds no real text (same rule as the backend)
+const isEmptyHtml = (html) =>
+  !(html || "").replace(/<[^>]*>/g, "").replace(/&nbsp;/g, "").trim();
 
 const inputClass = (hasError) =>
   `w-full rounded border px-3 py-2 text-sm outline-none focus:border-brand ${
@@ -117,7 +121,15 @@ function EditJob() {
   };
 
   // Fields in the order they appear on the page
-    const FIELD_ORDER = ["job_title", "business_unit_id", "job_description"];
+    const FIELD_ORDER = [
+          "job_title",
+          "business_unit_id",
+          "sort_order",
+          "job_description",
+          "responsibilities",
+          "qualifications",
+          "experience",
+        ];
 
     const scrollToFirstError = (errs) => {
       const firstKey = FIELD_ORDER.find((key) => errs[key]);
@@ -136,11 +148,13 @@ function EditJob() {
       e.preventDefault();
       setErrors({});
 
-      const newErrors = {};
-      if (!form.job_title.trim()) newErrors.job_title = "Job title is required";
-      if (!form.business_unit_id) newErrors.business_unit_id = "Please select a business unit";
-      // an empty Quill editor still contains "<p><br></p>", so strip tags before checking
-     if (!form.job_description.replace(/<[^>]*>/g, "").trim()) newErrors.job_description = "Job description is required";
+     const newErrors = {};
+        if (!form.job_title.trim()) newErrors.job_title = "Job title is required";
+        if (!form.business_unit_id) newErrors.business_unit_id = "Please select a business unit";
+        if (isEmptyHtml(form.job_description)) newErrors.job_description = "Job description is required";
+        if (isEmptyHtml(form.responsibilities)) newErrors.responsibilities = "Job responsibility is required";
+        if (isEmptyHtml(form.qualifications)) newErrors.qualifications = "Job qualification is required";
+        if (!form.experience.trim()) newErrors.experience = "Job experience is required";
 
       if (Object.keys(newErrors).length > 0) {
         setErrors(newErrors);
@@ -156,9 +170,13 @@ function EditJob() {
         const message = err.response?.data?.message || "Failed to update job";
         const lower = message.toLowerCase();
         let serverErrors;
-        if (lower.includes("business unit")) serverErrors = { business_unit_id: message };
-        else if (lower.includes("description")) serverErrors = { job_description: message };
-        else serverErrors = { job_title: message };
+        if (lower.includes("sort order")) serverErrors = { sort_order: message };
+          else if (lower.includes("business unit")) serverErrors = { business_unit_id: message };
+          else if (lower.includes("description")) serverErrors = { job_description: message };
+          else if (lower.includes("responsibilit")) serverErrors = { responsibilities: message };
+          else if (lower.includes("qualification")) serverErrors = { qualifications: message };
+          else if (lower.includes("experience")) serverErrors = { experience: message };
+          else serverErrors = { job_title: message };
 
         setErrors(serverErrors);
         scrollToFirstError(serverErrors);
@@ -256,7 +274,7 @@ function EditJob() {
                 <option value="0">Inactive</option>
               </select>
             </Field>
-            <Field label="Sort Order">
+             <Field name="sort_order" label="Sort Order" error={errors.sort_order}>
               <input
                 type="number"
                 name="sort_order"
@@ -272,7 +290,7 @@ function EditJob() {
         {/* Job content (rich text editors) */}
         <div className="mb-4 rounded-lg bg-white p-6 shadow">
           <h2 className="mb-4 text-sm font-semibold uppercase text-brand">Job Details</h2>
-          <div className="grid gap-6">
+           <div className="grid gap-6 md:grid-cols-2">
             <EditorField
              name="job_description"
               label="Job Description"
@@ -282,20 +300,31 @@ function EditJob() {
               error={errors.job_description}
             />
             <EditorField
+              name="responsibilities"
               label="Responsibilities"
+              required
               value={form.responsibilities}
               onChange={handleEditor("responsibilities")}
+              error={errors.responsibilities}
             />
             <EditorField
+              name="qualifications"
               label="Qualifications"
+              required
               value={form.qualifications}
               onChange={handleEditor("qualifications")}
+              error={errors.qualifications}
             />
-            <EditorField
-              label="Experience"
-              value={form.experience}
-              onChange={handleEditor("experience")}
-            />
+            <Field name="experience" label="Experience" required error={errors.experience}>
+              <textarea
+                name="experience"
+                value={form.experience}
+                onChange={handleChange}
+                rows={8}
+                placeholder="e.g. 2-4 years of experience in sales"
+                className={`${inputClass(errors.experience)} resize-y`}
+              />
+            </Field>
             <EditorField
               label="Skills"
               value={form.skills}

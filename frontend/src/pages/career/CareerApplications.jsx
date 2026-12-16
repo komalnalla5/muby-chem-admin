@@ -74,8 +74,8 @@ function CareerApplications() {
   // Delete application (soft delete -> moves to trash)
   const handleDelete = async (app) => {
     const result = await Swal.fire({
-      title: "Move to trash?",
-      text: `The application from "${app.name}" will be moved to Trash. You can restore it later from the Trash page.`,
+      title: "Delete permanently?",
+      text: `The application from "${app.name}" will be permanently deleted. This cannot be undone.`,
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#773135",
@@ -92,7 +92,7 @@ function CareerApplications() {
       else setReload((n) => n + 1);
 
       Swal.fire({
-        title: "Moved to trash",
+        title: "Deleted",
         icon: "success",
         confirmButtonColor: "#773135",
         timer: 1500,

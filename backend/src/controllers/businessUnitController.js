@@ -188,3 +188,40 @@ export const deleteBusinessUnit = async (req, res) => {
     res.status(500).json({ success: false, message: "Failed to delete business unit" });
   }
 };
+
+// Live suggestion: find units whose title is the same as / contains / is contained in the typed title
+export const getSimilarBusinessUnits = async (req, res) => {
+  try {
+    const title = (req.query.title || "").trim();
+    const ignoreId = parseId(req.query.excludeId) || 0;
+
+    if (title.length < 3) {
+      return res.json({ success: true, data: { exact: null, similar: [] } });
+    }
+
+    // escape LIKE wildcards in the user's input
+    const escaped = title.replace(/[\\%_]/g, "\\$&");
+
+    const [rows] = await pool.query(
+      `SELECT id, title FROM business_units
+       WHERE deleted_at IS NULL
+         AND id <> ?
+         AND (
+           title LIKE ?                              -- existing title contains typed text
+           OR ? LIKE CONCAT('%', REPLACE(REPLACE(REPLACE(title, '\\\\', '\\\\\\\\'), '%', '\\\\%'), '_', '\\\\_'), '%')  -- typed text contains existing title
+         )
+       ORDER BY title
+       LIMIT 5`,
+      [ignoreId, `%${escaped}%`, title]
+    );
+
+    const exact =
+      rows.find((r) => r.title.toLowerCase() === title.toLowerCase()) || null;
+    const similar = rows.filter((r) => r !== exact);
+
+    res.json({ success: true, data: { exact, similar } });
+  } catch (err) {
+    console.error("getSimilarBusinessUnits error:", err);
+    res.status(500).json({ success: false, message: "Failed to check similar business units" });
+  }
+};

@@ -164,9 +164,9 @@ function BusinessUnits() {
 
       <div className="overflow-x-auto rounded-lg bg-white shadow">
         <table className="w-full text-left text-sm">
-          <thead className="bg-gray-50 text-xs uppercase text-gray-600">
+          <thead className="bg-brand-light text-brand">
             <tr>
-              <th className="px-4 py-3">#</th>
+              <th className="px-4 py-3">Sr</th>
               <th className="px-4 py-3">Title</th>
               <th className="px-4 py-3">Description</th>
               <th className="px-4 py-3">Jobs</th>

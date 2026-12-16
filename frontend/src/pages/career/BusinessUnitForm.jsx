@@ -35,6 +35,13 @@ function BusinessUnitForm() {
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(isEdit);
   const navigate = useNavigate();
+  const [match, setMatch] = useState({ title: "", exact: null, similar: [] });
+  const trimmedTitle = form.title.trim();
+
+  const current =
+    match.title === trimmedTitle
+      ? match
+      : { exact: null, similar: [] };
 
   // edit mode: load the record
   useEffect(() => {
@@ -60,6 +67,29 @@ function BusinessUnitForm() {
     loadUnit();
   }, [id, isEdit]);
 
+    useEffect(() => {
+  if (trimmedTitle.length < 3) return;
+
+  let cancelled = false;
+
+  const timer = setTimeout(async () => {
+    try {
+      const res = await api.get("/business-units/similar", {
+        params: { title: trimmedTitle, excludeId: id || undefined },
+      });
+      if (!cancelled) setMatch({ title: trimmedTitle, ...res.data.data });
+    } catch {
+      // suggestion only, never block on failure
+      if (!cancelled) setMatch({ title: trimmedTitle, exact: null, similar: [] });
+    }
+  }, 400);
+
+  return () => {
+    cancelled = true;
+    clearTimeout(timer);
+  };
+}, [trimmedTitle, id]);
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm({ ...form, [name]: value });
@@ -72,6 +102,10 @@ function BusinessUnitForm() {
 
     if (!form.title.trim()) {
       return setErrors({ title: "Title is required" });
+    }
+
+      if (current.exact) {
+      return setErrors({ title: `"${current.exact.title}" already exists. Please use a different name.` });
     }
 
     try {
@@ -114,15 +148,29 @@ function BusinessUnitForm() {
               Basic Details
             </h2>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Title" required error={errors.title}>
+             <Field label="Title" required error={errors.title}>
                 <input
                   type="text"
                   name="title"
                   value={form.title}
                   onChange={handleChange}
                   placeholder="e.g. Sales & Marketing"
-                  className={inputClass(errors.title)}
+                  className={inputClass(errors.title || current.exact)}
                 />
+
+                {current.exact && !errors.title && (
+                  <p className="mt-1 text-sm text-red-600">
+                    "{current.exact.title}" already exists. Please use a different name.
+                  </p>
+                )}
+
+                {!current.exact && current.similar.length > 0 && (
+                  <p className="mt-1 rounded border border-amber-300 bg-amber-50 px-2 py-1 text-sm text-amber-800">
+                    Similar business unit already exists:{" "}
+                    <strong>{current.similar.map((s) => s.title).join(", ")}</strong>.
+                    You can still create another one, but not with the exact same name.
+                  </p>
+                )}
               </Field>
               <Field label="Status">
                 <select
@@ -154,7 +202,7 @@ function BusinessUnitForm() {
           <div className="flex gap-2">
             <button
               type="submit"
-              disabled={saving}
+              disabled={saving || Boolean(match.exact)}
               className="flex items-center gap-2 rounded bg-brand px-4 py-2 text-sm text-white hover:bg-brand-dark disabled:opacity-60"
             >
               <Save size={16} />
