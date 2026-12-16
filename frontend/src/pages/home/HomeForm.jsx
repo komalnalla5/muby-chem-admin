@@ -1,10 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
 import { Save, X } from "lucide-react";
 import ImageUpload from "../../components/ImageUpload";
 import RichTextEditor from "../../components/RichTextEditor";
 import { BANNER_URL } from "../../config";
 import api from "../../services/api";
+
+import CareerSettingsFields, { careerErrorKey } from "../career/CareerSettingsFields";
+
 
 // label + input display from here
 function Field({ label, required, error, children }) {
@@ -23,6 +26,24 @@ const inputClass = (hasError) =>
     hasError ? "border-red-500" : "border-gray-300"
   }`;
 
+  const emptyCareer = {
+  hero_title: "",
+  hero_subtitle: "",
+  hero_img_alt_text: "",
+  career_header: "",
+  career_content: "",
+  certified_img_alt_text: "",
+  apply_img_alt_text: "",
+  receiver_email: "",
+  meta_title: "",
+  meta_keyword: "",
+  meta_description: "",
+  meta_schema: "",
+  meta_canonical: "",
+};
+const emptyCareerImages = { hero_image: "", certified_image: "", apply_image: "" };
+const emptyCareerFiles = { hero_image: null, certified_image: null, apply_image: null };
+
 function HomeForm() {
   const { id } = useParams();
   const isEdit = Boolean(id);
@@ -32,6 +53,11 @@ function HomeForm() {
   const [saving, setSaving] = useState(false);
   const [proImageFile, setProImageFile] = useState(null);
   const [existing, setExisting] = useState({ banner_img: "", pro_banner_img: "" });
+  const [career, setCareer] = useState(emptyCareer);
+  const [careerExisting, setCareerExisting] = useState(emptyCareerImages);
+  const [careerFiles, setCareerFiles] = useState(emptyCareerFiles);
+  const [careerState, setCareerState] = useState("loading"); // loading | ready | failed
+  const formRef = useRef(null);
 
   const [form, setForm] = useState({
     banner_img_alt_text: "",
@@ -88,52 +114,124 @@ function HomeForm() {
     }, [id, isEdit]);
     // End
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setErrors({});
-
-    if (!form.banner_heading.trim())
-      return setErrors({ banner_heading: "Banner heading is required" });
-     if (!isEdit && !imageFile)
-      return setErrors({ image: "Banner image is required" });
-    if (!form.banner_description.replace(/<[^>]*>/g, "").trim())
-      return setErrors({ banner_description: "Banner description is required" });
-    if (!form.product_heading.trim())
-      return setErrors({ product_heading: "Product heading is required" });
-    if (!form.market_heading.trim())
-    return setErrors({ market_heading: "Market heading is required" });
-    if (!isEdit && !proImageFile)
-    return setErrors({ pro_image: "Product banner image is required" });
-    if (!form.muby_chem_expertise.trim())
-    return setErrors({ muby_chem_expertise: "Mubychem expertise is required" });
-
+    // career settings are a single row, so load them on the Add page too
+useEffect(() => {
+  const loadCareer = async () => {
     try {
-      setSaving(true);
-      const data = new FormData();
-      Object.entries(form).forEach(([key, value]) => {
-        data.append(key, value ?? "");
-      });
-      if (imageFile) data.append("banner_img", imageFile);
-      if (proImageFile) data.append("pro_banner_img", proImageFile);
-      for (const [key, value] of data.entries()) {
-        console.log(key, value);
+      const res = await api.get("/career-page");
+      const row = res.data.data; // null until the first save
+      if (row) {
+        setCareer((prev) => {
+          const next = { ...prev };
+          Object.keys(prev).forEach((key) => {
+            next[key] = row[key] != null ? String(row[key]) : "";
+          });
+          return next;
+        });
+        setCareerExisting({
+          hero_image: row.hero_image || "",
+          certified_image: row.certified_image || "",
+          apply_image: row.apply_image || "",
+        });
       }
-
-      // Calling backend route
-      if (isEdit) {
-        await api.put(`/home/${id}`, data);
-      } else {
-        await api.post("/home", data);
-      }
-      navigate("/home");
+      setCareerState("ready");
     } catch (err) {
-      console.error("Save home error:", err);
-      const message = err.response?.data?.message || "Failed to save home setting";
-      setErrors({ banner_heading: message });
-    } finally {
-      setSaving(false);
+      console.error("Load career page error:", err);
+      setCareerState("failed");
     }
   };
+  loadCareer();
+}, []);
+
+const handleCareerChange = (e) => {
+  const { name, value } = e.target;
+  setCareer((prev) => ({ ...prev, [name]: value }));
+  setErrors((prev) => ({ ...prev, [careerErrorKey(name)]: "" }));
+};
+
+const handleCareerEditor = (html) => {
+  setCareer((prev) => ({ ...prev, career_content: html }));
+};
+
+const handleCareerFile = (name) => (file) => {
+  setCareerFiles((prev) => ({ ...prev, [name]: file }));
+  setErrors((prev) => ({ ...prev, [careerErrorKey(name)]: "" }));
+};
+
+// the page is long, so jump to the first error
+const scrollToError = () => {
+  setTimeout(() => {
+    formRef.current
+      ?.querySelector("p.text-red-600")
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, 50);
+};
+
+const stripTags = (html) => (html || "").replace(/<[^>]*>/g, "").trim();
+
+const validate = () => {
+  const found = {};
+  if (!form.banner_heading.trim()) found.banner_heading = "Banner heading is required";
+  if (!isEdit && !imageFile) found.image = "Banner image is required";
+  if (!stripTags(form.banner_description)) found.banner_description = "Banner description is required";
+  if (!form.product_heading.trim()) found.product_heading = "Product heading is required";
+  if (!form.market_heading.trim()) found.market_heading = "Market heading is required";
+  if (!isEdit && !proImageFile) found.pro_image = "Product banner image is required";
+  if (!stripTags(form.muby_chem_expertise)) found.muby_chem_expertise = "Mubychem expertise is required";
+
+  // career section
+  if (!career.hero_title.trim()) found.career_hero_title = "Career hero title is required";
+  if (!careerExisting.hero_image && !careerFiles.hero_image) {
+    found.career_hero_image = "Career hero image is required";
+  }
+  if (career.receiver_email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(career.receiver_email.trim())) {
+    found.career_receiver_email = "Enter a valid email address";
+  }
+  return found;
+};
+
+  const handleSubmit = async (e) => {
+  e.preventDefault();
+  setErrors({});
+
+  const found = validate();
+  if (Object.keys(found).length > 0) {
+    setErrors(found);
+    scrollToError();
+    return;
+  }
+
+  try {
+    setSaving(true);
+    const data = new FormData();
+    Object.entries(form).forEach(([key, value]) => data.append(key, value ?? ""));
+
+    // career meta fields get a prefix, because the home form already uses meta_title etc.
+    Object.entries(career).forEach(([key, value]) => {
+      data.append(key.startsWith("meta_") ? `career_${key}` : key, value ?? "");
+    });
+
+    if (imageFile) data.append("banner_img", imageFile);
+    if (proImageFile) data.append("pro_banner_img", proImageFile);
+    Object.entries(careerFiles).forEach(([key, file]) => {
+      if (file) data.append(key, file);
+    });
+
+    if (isEdit) {
+      await api.put(`/home/${id}`, data);
+    } else {
+      await api.post("/home", data);
+    }
+    navigate("/home");
+  } catch (err) {
+    console.error("Save home error:", err);
+    const { message, field } = err.response?.data || {};
+    setErrors({ [field || "banner_heading"]: message || "Failed to save home setting" });
+    scrollToError();
+  } finally {
+    setSaving(false);
+  }
+};
 
   return (
     <div>
@@ -142,7 +240,7 @@ function HomeForm() {
           {isEdit ? "Edit Home Setting" : "Add Home Setting"}
         </h1>
       </div>
-      <form onSubmit={handleSubmit}>
+      <form ref={formRef} onSubmit={handleSubmit}>
         {/* Banner */}
         <div className="mb-4 rounded-lg bg-white p-6 shadow">
           <h2 className="mb-4 text-sm font-semibold uppercase text-brand">
@@ -316,6 +414,9 @@ function HomeForm() {
             </Field>
           </div>
         </div>
+         <h1 className="text-2xl font-bold text-brand mb-3">
+          {isEdit ? "Edit Product Setting" : "Add Product Setting"}
+        </h1>
         {/*  Product Page settings*/}
         <div className="mb-4 rounded-lg bg-white p-6 shadow">
           <h2 className="mb-4 text-sm font-semibold uppercase text-brand">
@@ -439,11 +540,32 @@ function HomeForm() {
           </div>
         </div>
 
+        <h1 className="text-2xl font-bold text-brand mb-3">
+          {isEdit ? "Edit Career Setting" : "Add Career Setting"}
+        </h1>
+        {/* Career page settings */}
+          <CareerSettingsFields
+            career={career}
+            files={careerFiles}
+            existing={careerExisting}
+            errors={errors}
+            onChange={handleCareerChange}
+            onEditor={handleCareerEditor}
+            onFile={handleCareerFile}
+          />
+
+          {careerState === "failed" && (
+            <div className="mb-4 rounded border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700">
+              Could not load the career page settings, so saving is disabled to protect them.
+              Refresh the page and try again.
+            </div>
+          )}
+
         {/* Buttons */}
         <div className="flex gap-2">
          <button
           type="submit"
-          disabled={saving}
+          disabled={saving || careerState !== "ready"}
           className="flex items-center gap-2 rounded bg-brand px-4 py-2 text-sm text-white hover:bg-brand-dark disabled:opacity-60"
         >
           <Save size={16} />

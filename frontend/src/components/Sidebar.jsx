@@ -6,6 +6,7 @@ import {
   Settings,
   Pill,
   LogOut,
+  BriefcaseBusiness,
 } from "lucide-react";
 
 // path calling step1. 
@@ -16,6 +17,7 @@ const menuItems = [
   { name: "Dosage Forms", path: "/dosage-forms", icon: Pill },
   { name: "Products", path: "/products", icon: Package },
   { name: "About Us", path: "/aboutus", icon: Package },
+  { name: "Career", path: "/career", icon: BriefcaseBusiness },
 ];
 
 function Sidebar({ open, onLogout }) {

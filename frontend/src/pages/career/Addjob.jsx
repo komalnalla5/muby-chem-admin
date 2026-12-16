@@ -1,0 +1,293 @@
+import { useEffect,  useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Save, X, ArrowLeft } from "lucide-react";
+import api from "../../services/api";
+import RichTextEditor from "../../components/RichTextEditor";
+
+const emptyForm = {
+  job_title: "",
+  business_unit_id: "",
+  location: "",
+  shift_timing: "",
+  status: "1",
+  sort_order: "0",
+  job_description: "",
+  responsibilities: "",
+  qualifications: "",
+  experience: "",
+  skills: "",
+  technical_knowledge: "",
+};
+
+function Field({ name, label, required, error, children }) {
+  return (
+    <div data-field={name}>
+      <label className="mb-1 block text-sm font-medium text-gray-700">
+        {label} {required && <span className="text-red-600">*</span>}
+      </label>
+      {children}
+      {error && <p className="mt-1 text-sm text-red-600">{error}</p>}
+    </div>
+  );
+}
+
+function EditorField({ name, label, required, error, value, onChange, placeholder }) {
+  return (
+    <Field name={name} label={label} required={required} error={error}>
+      <div className={`rounded bg-white [&_.ql-editor]:min-h-[150px] ${error ? "ring-1 ring-red-500" : ""}`}>
+        <RichTextEditor value={value} onChange={onChange} placeholder={placeholder} />
+      </div>
+    </Field>
+  );
+}
+
+const inputClass = (hasError) =>
+  `w-full rounded border px-3 py-2 text-sm outline-none focus:border-brand ${
+    hasError ? "border-red-500" : "border-gray-300"
+  }`;
+
+function AddJob() {
+  const [form, setForm] = useState(emptyForm);
+  const [units, setUnits] = useState([]);
+  const [errors, setErrors] = useState({});
+  const [saving, setSaving] = useState(false);
+  const navigate = useNavigate();
+  const formRef = useRef(null);
+
+  // load business units for the dropdown
+  useEffect(() => {
+    const loadUnits = async () => {
+      try {
+        const res = await api.get("/career/business-units");
+        setUnits(res.data.data);
+      } catch (err) {
+        console.error("Load business units error:", err);
+      }
+    };
+
+    loadUnits();
+  }, []);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setForm({ ...form, [name]: value });
+    setErrors({ ...errors, [name]: "" });
+  };
+
+  // Quill editors give us the html value directly (no event)
+  const handleEditor = (name) => (html) => {
+    setForm((prev) => ({ ...prev, [name]: html }));
+    setErrors((prev) => ({ ...prev, [name]: "" }));
+  };
+
+  // Fields in the order they appear on the page
+    const FIELD_ORDER = ["job_title", "business_unit_id", "job_description"];
+
+    const scrollToFirstError = (errs) => {
+      const firstKey = FIELD_ORDER.find((key) => errs[key]);
+      if (!firstKey) return;
+
+      // wait for React to render the error messages first
+      requestAnimationFrame(() => {
+        const el = formRef.current?.querySelector(`[data-field="${firstKey}"]`);
+        if (!el) return;
+
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+
+        // focus the input/select if there is one (Quill editors are skipped)
+        const focusable = el.querySelector("input, select, textarea");
+        focusable?.focus({ preventScroll: true });
+      });
+    };
+
+    const handleSubmit = async (e) => {
+      e.preventDefault();
+      setErrors({});
+
+      const newErrors = {};
+      if (!form.job_title.trim()) newErrors.job_title = "Job title is required";
+      if (!form.business_unit_id) newErrors.business_unit_id = "Please select a business unit";
+      if (!form.job_description.trim()) newErrors.job_description = "Job description is required";
+
+      if (Object.keys(newErrors).length > 0) {
+        setErrors(newErrors);
+        scrollToFirstError(newErrors);
+        return;
+      }
+
+      try {
+        setSaving(true);
+        await api.post("/career", form);
+        navigate("/career");
+      } catch (err) {
+        const message = err.response?.data?.message || "Failed to save job";
+        const lower = message.toLowerCase();
+        let serverErrors;
+        if (lower.includes("business unit")) serverErrors = { business_unit_id: message };
+        else if (lower.includes("description")) serverErrors = { job_description: message };
+        else serverErrors = { job_title: message };
+
+        setErrors(serverErrors);
+        scrollToFirstError(serverErrors);
+      } finally {
+        setSaving(false);
+      }
+    };
+
+  return (
+    <div>
+      <div className="mb-4 flex items-center justify-between">
+        <h1 className="text-2xl font-bold text-brand">Add Job</h1>
+        <div className="flex gap-2">
+          <Link
+            to="/career"
+            className="flex items-center gap-2 rounded border border-gray-300 px-4 py-2 text-sm font-bold text-white hover:bg-gray-100 bg-[#8d8484]"
+          >
+            <ArrowLeft size={16} />
+            Back
+          </Link>
+        </div>
+      </div>
+
+      <form ref={formRef} onSubmit={handleSubmit}>
+        {/* Basic details */}
+        <div className="mb-4 rounded-lg bg-white p-6 shadow">
+          <h2 className="mb-4 text-sm font-semibold uppercase text-brand">
+            Basic Details
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <Field  name="job_title"  label="Job Title" required error={errors.job_title}>
+              <input
+                type="text"
+                name="job_title"
+                value={form.job_title}
+                onChange={handleChange}
+                placeholder="e.g. Sales Manager"
+                className={inputClass(errors.job_title)}
+              />
+            </Field>
+            <Field name="business_unit_id" label="Business Unit" required error={errors.business_unit_id}>
+              <select
+                name="business_unit_id"
+                value={form.business_unit_id}
+                onChange={handleChange}
+                className={`${inputClass(errors.business_unit_id)} bg-white`}
+              >
+                <option value="">Select business unit</option>
+                {units.map((u) => (
+                  <option key={u.id} value={u.id}>
+                    {u.title}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Location">
+              <input
+                type="text"
+                name="location"
+                value={form.location}
+                onChange={handleChange}
+                placeholder="e.g. Mumbai, India"
+                className={inputClass(false)}
+              />
+            </Field>
+            <Field label="Shift Timing">
+              <input
+                type="text"
+                name="shift_timing"
+                value={form.shift_timing}
+                onChange={handleChange}
+                placeholder="e.g. 9:30 AM - 6:30 PM"
+                className={inputClass(false)}
+              />
+            </Field>
+            <Field label="Status">
+              <select
+                name="status"
+                value={form.status}
+                onChange={handleChange}
+                className="w-full rounded border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand"
+              >
+                <option value="1">Active</option>
+                <option value="0">Inactive</option>
+              </select>
+            </Field>
+            <Field label="Sort Order">
+              <input
+                type="number"
+                name="sort_order"
+                value={form.sort_order}
+                onChange={handleChange}
+                min="0"
+                className={inputClass(false)}
+              />
+            </Field>
+          </div>
+        </div>
+
+        {/* Job content (rich text editors) */}
+        <div className="mb-4 rounded-lg bg-white p-6 shadow">
+          <h2 className="mb-4 text-sm font-semibold uppercase text-brand">
+            Job Details
+          </h2>
+          <div className="grid gap-6">
+            <EditorField
+              name="job_description"
+              label="Job Description"
+              required
+              value={form.job_description}
+              onChange={handleEditor("job_description")}
+              error={errors.job_description}
+            />
+            <EditorField
+              label="Responsibilities"
+              value={form.responsibilities}
+              onChange={handleEditor("responsibilities")}
+            />
+            <EditorField
+              label="Qualifications"
+              value={form.qualifications}
+              onChange={handleEditor("qualifications")}
+            />
+            <EditorField
+              label="Experience"
+              value={form.experience}
+              onChange={handleEditor("experience")}
+            />
+            <EditorField
+              label="Skills"
+              value={form.skills}
+              onChange={handleEditor("skills")}
+            />
+            <EditorField
+              label="Technical Knowledge"
+              value={form.technical_knowledge}
+              onChange={handleEditor("technical_knowledge")}
+            />
+          </div>
+        </div>
+
+        {/* Buttons */}
+        <div className="flex gap-2">
+          <button
+            type="submit"
+            disabled={saving}
+            className="flex items-center gap-2 rounded bg-brand px-4 py-2 text-sm text-white hover:bg-brand-dark disabled:opacity-60"
+          >
+            <Save size={16} />
+            {saving ? "Saving..." : "Save"}
+          </button>
+          <Link
+            to="/career"
+            className="flex items-center gap-2 rounded border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+          >
+            <X size={16} />
+            Cancel
+          </Link>
+        </div>
+      </form>
+    </div>
+  );
+}
+
+export default AddJob;

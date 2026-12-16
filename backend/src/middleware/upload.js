@@ -12,7 +12,14 @@ fs.mkdirSync(uploadDir, { recursive: true });
 fs.mkdirSync(bannerDir, { recursive: true });
 
 const folderFor = (file) =>
-  ["product_banner_image", "banner_img", "pro_banner_img"].includes(file.fieldname)
+  [
+    "product_banner_image",
+    "banner_img",
+    "pro_banner_img",
+    "hero_image",
+    "certified_image",
+    "apply_image",
+  ].includes(file.fieldname)
     ? bannerDir
     : uploadDir;
 
@@ -62,11 +69,14 @@ export const uploadProductImage = (req, res, next) => {
   });
 };
 
-// reads two files: "banner_img" and "pro_banner_img"
+// reads five files: home banner, product banner and the three career images
 export const uploadHomeImages = (req, res, next) => {
   upload.fields([
     { name: "banner_img", maxCount: 1 },
     { name: "pro_banner_img", maxCount: 1 },
+    { name: "hero_image", maxCount: 1 },
+    { name: "certified_image", maxCount: 1 },
+    { name: "apply_image", maxCount: 1 },
   ])(req, res, (err) => {
     if (err) {
       const message =

@@ -14,7 +14,14 @@ import EditProduct from "./pages/products/EditProduct";
 import HomeList from  "./pages/home/HomeList";
 import HomeForm from  "./pages/home/HomeForm";
 import List from  "./pages/aboutUs/AboutUs";
-
+import Career from "./pages/career/career";
+import AddJob from "./pages/career/Addjob";
+import EditJob from "./pages/career/EditJob";
+import ViewJob from "./pages/career/ViewJob";
+import BusinessUnits from "./pages/career/BusinessUnits";
+import BusinessUnitForm from "./pages/career/BusinessUnitForm";
+import CareerApplications from "./pages/career/CareerApplications";
+import ViewCareerApplication from "./pages/career/ViewCareerApplication";
 
 // sidebar menu on click open page wich added here
 function App() {
@@ -43,6 +50,19 @@ function App() {
         {/* about-us */}
         <Route path="/aboutus" element={<List />} />
         
+        {/* career */}
+        <Route path="/career" element={<Career />} />
+        <Route path="/career/add" element={<AddJob />} />
+        <Route path="/career/view/:id" element={<ViewJob />} />
+        <Route path="/career/edit/:id" element={<EditJob />} />
+
+        <Route path="/business-units" element={<BusinessUnits />} />
+        <Route path="/business-units/add" element={<BusinessUnitForm />} />
+        <Route path="/business-units/edit/:id" element={<BusinessUnitForm />} />
+
+        <Route path="/career-applications" element={<CareerApplications />} />
+        <Route path="/career-applications/view/:id" element={<ViewCareerApplication />} />
+
           <Route
             path="*"
             element={<p className="text-gray-500">Page coming soon</p>}

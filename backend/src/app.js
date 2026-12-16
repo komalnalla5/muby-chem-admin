@@ -8,7 +8,10 @@ import  homeRoutes from "./routes/homeRoutes.js";
 import { uploadDir, bannerDir  } from "./middleware/upload.js";
 import { categoryUploadDir } from "./middleware/uploadCategory.js";
 import aboutUsRoutes from "./routes/aboutUsRoutes.js";
-
+import careerJobRoutes from "./routes/careerJobRoutes.js";
+import businessUnitRoutes from "./routes/businessUnitRoutes.js";
+import careerApplicationRoutes from "./routes/careerApplicationRoutes.js";
+import careerPageRoutes from "./routes/careerPageRoutes.js"
 const app = express();
 
 app.use(cors({ origin: (process.env.CORS_ORIGIN || "").split(",") }));
@@ -22,8 +25,12 @@ app.use("/api/dosage-forms", dosageRoutes);
 app.use("/api/products", productRoutes);
 
 app.use("/api/home", homeRoutes);
+app.use("/api/career-page", careerPageRoutes);
 
 app.use("/api/about-us", aboutUsRoutes);
+app.use("/api/career", careerJobRoutes);
+app.use("/api/business-units", businessUnitRoutes);
 
+app.use("/api/career-applications", careerApplicationRoutes);
 
 export default app;

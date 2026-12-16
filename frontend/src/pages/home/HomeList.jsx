@@ -31,9 +31,9 @@ function Section({ title, children }) {
 // column name and value
 function DetailRow({ label, children }) {
   return (
-    <div className="py-2">
+    <div className="min-w-0 py-2">
       <p className="text-xs text-gray-600">{label}</p>
-      <div className="mt-1 break-words text-sm text-gray-800">
+      <div className="mt-1 min-w-0 break-words text-sm text-gray-800">
         {children || <span className="italic text-gray-400">Not set</span>}
       </div>
     </div>
@@ -56,9 +56,9 @@ function Keywords({ value }) {
 
 // schema with its own show/hide button
 function SchemaBlock({ value }) {
-    const [open, setOpen] = useState(false);
-    return (
-    <>
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="w-full min-w-0 max-w-full">
       <button
         type="button"
         onClick={() => setOpen(!open)}
@@ -69,11 +69,11 @@ function SchemaBlock({ value }) {
       </button>
 
       {open && (
-        <pre className="mt-3 max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-lg border border-gray-200 bg-gray-900 p-4 text-xs leading-5 text-green-300">
+        <pre className="mt-3 max-h-64 w-full max-w-full overflow-auto whitespace-pre-wrap break-all rounded-lg border border-gray-200 bg-gray-900 p-4 text-xs leading-5 text-green-300">
           {value}
         </pre>
       )}
-    </>
+    </div>
   );
 }
 
@@ -89,23 +89,57 @@ function InfoCard({ title, heading, subHeading }) {
   );
 }
 
+function ImageBox({ label, file, alt }) {
+  return (
+    <div>
+      <p className="mb-1 text-xs text-gray-600">{label}</p>
+      {file ? (
+        <img
+          src={`${BANNER_URL}/${file}`}
+          alt={alt || label}
+          className="h-44 w-full rounded-lg object-contain"
+        />
+      ) : (
+        <div className="flex h-44 w-full items-center justify-center rounded-lg bg-gray-100 text-xs italic text-gray-400">
+          No image
+        </div>
+      )}
+      <p className="mt-1 text-xs text-gray-600">Alt text: {alt || "Not set"}</p>
+    </div>
+  );
+}
+
 function HomeList() {
   const [home, setHome] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [career, setCareer] = useState(null);
 
-  useEffect(() => {
-    const loadHomeSettings = async () => {
-      try {
-        const res = await api.get("/home");
-        setHome(res.data.data[0] || null);
-      } catch (err) {
-        console.error("Load home error:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    loadHomeSettings();
-  }, []);
+    useEffect(() => {
+      const loadHomeSettings = async () => {
+        try {
+          const res = await api.get("/home");
+          setHome(res.data.data[0] || null);
+        } catch (err) {
+          console.error("Load home error:", err);
+        } finally {
+          setLoading(false);
+        }
+      };
+
+      // separate request, so a failed career load never breaks the page
+      const loadCareer = async () => {
+        try {
+          const res = await api.get("/career-page");
+          setCareer(res.data.data);
+        } catch (err) {
+          console.error("Load career error:", err);
+        }
+      };
+
+      loadHomeSettings();
+      loadCareer();
+    }, []);
+
   if (loading) {
     return <p>Loading...</p>;
   }
@@ -185,7 +219,7 @@ function HomeList() {
 
       {/* Home page SEO details */}
       <Section title="Home page SEO">
-        <div className="grid gap-x-8 md:grid-cols-2">
+       <div className="grid grid-cols-1 gap-x-8 md:grid-cols-2">
           <DetailRow label="Meta title">{home.meta_title}</DetailRow>
           <DetailRow label="Canonical URL">{home.meta_canonical}</DetailRow>
           <DetailRow label="Meta description">{home.meta_description}</DetailRow>
@@ -242,6 +276,81 @@ function HomeList() {
           </DetailRow>
         </div>
       </Section>
+
+      {/* ===== CAREER PAGE ===== */}
+      <h2 className="mb-2 mt-6 text-lg font-bold text-gray-800">Career Page</h2>
+      {career ? (
+        <>
+          <div className="relative overflow-hidden rounded-2xl bg-gray-200">
+            {career.hero_image ? (
+              <img
+                src={`${BANNER_URL}/${career.hero_image}`}
+                alt={career.hero_img_alt_text}
+                className="h-64 w-full object-cover sm:h-72"
+              />
+            ) : (
+              <div className="h-64 sm:h-72" />
+            )}
+            <div className="absolute bottom-0 left-0 max-w-xl rounded-tr-3xl bg-white/90 p-5">
+              <h3 className="text-2xl font-semibold text-brand">{career.hero_title}</h3>
+              {career.hero_subtitle && (
+                <p className="mt-2 text-sm text-gray-800">{career.hero_subtitle}</p>
+              )}
+            </div>
+          </div>
+          <p className="mt-2 text-xs text-gray-600">
+            Alt text: {career.hero_img_alt_text || "Not set"}
+          </p>
+
+          <Section title="Career content">
+            <DetailRow label="Career header">{career.career_header}</DetailRow>
+            <DetailRow label="Career content">
+              <RichText html={career.career_content} />
+            </DetailRow>
+          </Section>
+
+          <Section title="Other images and applications">
+            <div className="grid gap-5 sm:grid-cols-2">
+              <ImageBox
+                label="Certified image"
+                file={career.certified_image}
+                alt={career.certified_img_alt_text}
+              />
+              <ImageBox
+                label="Apply image"
+                file={career.apply_image}
+                alt={career.apply_img_alt_text}
+              />
+            </div>
+            <div className="mt-3 grid gap-x-8 border-t border-gray-100 pt-2 md:grid-cols-2">
+              <DetailRow label="Applications are sent to">{career.receiver_email}</DetailRow>
+              <DetailRow label="Last updated">
+                {career.updated_at && new Date(career.updated_at).toLocaleString("en-IN")}
+              </DetailRow>
+            </div>
+          </Section>
+
+          <Section title="Career page SEO">
+            <div className="grid gap-x-8 md:grid-cols-2">
+              <DetailRow label="Meta title">{career.meta_title}</DetailRow>
+              <DetailRow label="Canonical URL">{career.meta_canonical}</DetailRow>
+              <DetailRow label="Meta description">{career.meta_description}</DetailRow>
+              <DetailRow label="Meta keywords">
+                {career.meta_keyword && <Keywords value={career.meta_keyword} />}
+              </DetailRow>
+              <DetailRow label="Meta schema">
+                {career.meta_schema && <SchemaBlock value={career.meta_schema} />}
+              </DetailRow>
+            </div>
+          </Section>
+        </>
+      ) : (
+        <Section>
+          <p className="text-sm italic text-gray-400">
+            Career page settings are not set yet. Click "Edit Setting" to add them.
+          </p>
+        </Section>
+      )}
     </div>
   );
 }
