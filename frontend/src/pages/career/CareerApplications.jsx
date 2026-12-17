@@ -117,7 +117,7 @@ function CareerApplications() {
         <h1 className="text-2xl font-bold text-brand">Career Applications</h1>
           <Link
             to="/career"
-            className="flex items-center justify-center gap-2 rounded border border-gray-300 bg-white px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+            className="btn btn-back"
           >
             <ArrowLeft size={16} />
             Back to Career
@@ -188,7 +188,7 @@ function CareerApplications() {
           <div className="flex items-end gap-2">
             <button
               type="submit"
-              className="flex items-center gap-2 rounded bg-brand px-4 py-2 text-sm text-white hover:bg-brand-dark"
+              className="btn btn-search"
             >
               <Search size={16} />
               Search
@@ -196,7 +196,7 @@ function CareerApplications() {
             <button
               type="button"
               onClick={handleReset}
-              className="flex items-center gap-2 rounded border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+              className="btn btn-reset"
             >
               <X size={16} />
               Reset
@@ -212,6 +212,7 @@ function CareerApplications() {
             <tr>
               <th className="px-4 py-3">Sr</th>
               <th className="px-4 py-3">Applicant</th>
+              <th className="px-4 py-3">Email</th>
               <th className="px-4 py-3">Phone</th>
               <th className="px-4 py-3">Position</th>
               <th className="px-4 py-3">Applied On</th>
@@ -247,7 +248,6 @@ function CareerApplications() {
                   <td className="px-4 py-3">{startIndex + index + 1}</td>
                   <td className="px-4 py-3">
                     <div className="font-semibold">{a.name}</div>
-                    <div className="text-xs text-gray-600">{a.email}</div>
                     {Number(a.other_count) > 0 && (
                       <span
                         title="This email has applied for other positions too. Open the application to see them."
@@ -257,6 +257,7 @@ function CareerApplications() {
                       </span>
                     )}
                   </td>
+                  <td>{a.email || "-"}</td>
                   <td className="px-4 py-3">{a.phone || "-"}</td>
                   <td className="px-4 py-3">{a.position_title}</td>
                   <td className="px-4 py-3 whitespace-nowrap">{formatDate(a.created_at)}</td>
@@ -274,7 +275,7 @@ function CareerApplications() {
                       <Link
                         to={`/career-applications/view/${a.id}`}
                         title="View"
-                        className="rounded-md bg-green-600 p-2 text-white hover:bg-green-700"
+                        className="rounded-md bg-orange-50 p-2 text-orange-600 hover:bg-orange-600 hover:text-white"
                       >
                         <Eye size={18} />
                       </Link>
@@ -282,7 +283,7 @@ function CareerApplications() {
                         type="button"
                         onClick={() => handleDelete(a)}
                         title="Delete"
-                        className="rounded-md bg-red-600 p-2 text-white hover:bg-red-700"
+                        className="rounded bg-red-50 p-2 text-red-600 hover:bg-red-600 hover:text-white"
                       >
                         <Trash2 size={18} />
                       </button>

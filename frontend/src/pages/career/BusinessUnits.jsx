@@ -48,8 +48,8 @@ function BusinessUnits() {
   // Delete business unit (soft delete -> moves to trash)
   const handleDelete = async (unit) => {
     const result = await Swal.fire({
-      title: "Move to trash?",
-      text: `"${unit.title}" will be moved to Trash. You can restore it later from the Trash page.`,
+      title: "Delete permanently?",
+      html: `"<b>${unit.title}</b>" will be permanently deleted. This cannot be undone.`,
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#773135",
@@ -65,7 +65,7 @@ function BusinessUnits() {
       setReload((n) => n + 1);
 
       Swal.fire({
-        title: "Moved to trash",
+        title: "Deleted",
         icon: "success",
         confirmButtonColor: "#773135",
         timer: 1500,
@@ -93,7 +93,7 @@ function BusinessUnits() {
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <Link
             to="/business-units/add"
-            className="flex items-center justify-center gap-2 rounded bg-brand px-4 py-2 text-sm text-white hover:bg-brand-dark"
+            className="btn btn-update"
           >
             <Plus size={16} />
             Add Business Unit
@@ -101,7 +101,7 @@ function BusinessUnits() {
 
           <Link
             to="/career"
-            className="flex items-center justify-center gap-2 rounded border border-gray-300 bg-white px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+            className="btn btn-back"
           >
             <ArrowLeft size={16} />
             Back to Career
@@ -139,7 +139,7 @@ function BusinessUnits() {
           <div className="flex items-end gap-2">
             <button
               type="submit"
-              className="flex items-center gap-2 rounded bg-brand px-4 py-2 text-sm text-white hover:bg-brand-dark"
+              className="btn btn-search"
             >
               <Search size={16} />
               Search
@@ -147,7 +147,7 @@ function BusinessUnits() {
             <button
               type="button"
               onClick={handleReset}
-              className="flex items-center gap-2 rounded border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+              className="btn btn-reset"
             >
               <X size={16} />
               Reset

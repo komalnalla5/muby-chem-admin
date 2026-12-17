@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Trash2, FileText } from "lucide-react";
+import {
+  ArrowLeft, Trash2, FileText, User, Mail, Phone, MapPin, Briefcase,
+  CalendarPlus, CalendarClock, Flag, MessageSquare, Paperclip, Layers,
+} from "lucide-react";
 import Swal from "sweetalert2";
 import api from "../../services/api";
 import { RESUME_URL } from "../../config";
@@ -12,20 +15,27 @@ const statusStyles = {
   rejected: "bg-red-100 text-red-700",
 };
 
-function Row({ label, children }) {
+function Field({ icon: Icon, label, children }) {
   return (
-    <div className="border-b border-gray-300 py-3 last:border-b-0">
-      <span className="font-bold text-brand">{label}:</span>{" "}
-      <span className="text-slate-900">{children || "-"}</span>
+    <div className="min-w-0">
+      <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-brand">
+        <Icon size={14} />
+        {label}
+      </p>
+      <div className="mt-1 break-words text-sm text-slate-900">{children || "-"}</div>
     </div>
   );
 }
 
-function Info({ label, children }) {
+function SectionCard({ icon: Icon, title, children }) {
   return (
-    <div>
-      <p className="text-sm font-bold text-brand">{label}</p>
-      <div className="mt-1 text-base text-gray-900">{children || "-"}</div>
+    <div className="min-w-0 overflow-hidden rounded-lg border border-gray-200 bg-white shadow">
+      <div className="flex items-center gap-3 border-b border-gray-200 bg-[#fdf1f1] px-5 py-3">
+        <span className="h-5 w-1.5 rounded-full bg-brand" />
+        {Icon && <Icon size={16} className="text-brand" />}
+        <h3 className="text-base font-semibold text-brand">{title}</h3>
+      </div>
+      <div className="min-w-0 p-4 text-sm leading-relaxed sm:p-5">{children}</div>
     </div>
   );
 }
@@ -141,28 +151,29 @@ function ViewCareerApplication() {
     return (
       <div>
         <p className="mb-4 text-red-600">{error}</p>
-        <Link to="/career-applications" className="text-sm text-brand underline">
+        <Link to="/career-applications" className="btn btn-back">
           Back to applications
         </Link>
       </div>
     );
   }
+  if (!app) return <p className="text-gray-500">Application not found</p>;
 
   const location = [app.city, app.country].filter(Boolean).join(", ");
+  const others = app.others || [];
 
   return (
     <div>
-      {/* Header */}
+      {/* Page header */}
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-brand">Application Details</h1>
-          <p className="text-sm text-gray-700">Application submitted from the website Career page.</p>
+          <p className="text-sm text-gray-700">
+            Application submitted from the website Career page.
+          </p>
         </div>
-        <div className="flex gap-2">
-          <Link
-            to="/career-applications"
-            className="flex items-center gap-2 rounded border border-gray-300 bg-[#8d8484] px-4 py-2 text-sm font-bold text-white hover:bg-gray-100"
-          >
+        <div className="flex  gap-2">
+          <Link to="/career-applications" className="btn btn-back">
             <ArrowLeft size={16} />
             Back to Applications
           </Link>
@@ -178,95 +189,124 @@ function ViewCareerApplication() {
       </div>
 
       {/* Same email applied to other positions */}
-      {app.others.length > 0 && (
-        <div className="mb-4 rounded-lg border border-amber-300 bg-amber-50 p-5">
-          <p className="mb-2 font-bold text-amber-900">
-            This email has {app.others.length} other application
-            {app.others.length > 1 ? "s" : ""}.
-          </p>
-          <ul className="list-disc space-y-1 pl-6 text-sm text-amber-900">
-            {app.others.map((o) => (
-              <li key={o.id}>
-                <Link
-                  to={`/career-applications/view/${o.id}`}
-                  className="text-brand underline hover:text-brand-dark"
-                >
-                  {o.position_title}
-                </Link>{" "}
-                — {formatDate(o.created_at)}{" "}
-                <StatusBadge status={o.application_status} />
-              </li>
-            ))}
-          </ul>
+      {others.length > 0 && (
+        <div className="mb-4 flex gap-3 rounded-lg border-l-4 border-amber-500 bg-amber-50 p-5 shadow-sm">
+          <Layers size={20} className="mt-0.5 shrink-0 text-amber-700" />
+          <div className="min-w-0">
+            <p className="font-bold text-amber-900">
+              This email has {others.length} other application
+              {others.length > 1 ? "s" : ""}.
+            </p>
+            <ul className="mt-2 space-y-1.5 text-sm text-amber-900">
+              {others.map((o) => (
+                <li key={o.id} className="flex flex-wrap items-center gap-2">
+                  <Link
+                    to={`/career-applications/view/${o.id}`}
+                    className="font-medium text-brand underline hover:text-brand-dark"
+                  >
+                    {o.position_title}
+                  </Link>
+                  <span>— {formatDate(o.created_at)}</span>
+                  <StatusBadge status={o.application_status} />
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       )}
 
-      {/* Applicant details */}
-      <div className="mb-4 rounded-lg bg-white p-6 shadow-lg">
-        <h2 className="mb-4 text-sm font-semibold uppercase text-brand">Applicant Details</h2>
-        <div className="rounded-xl bg-[#fdf1f1] p-6 shadow">
-          <div className="grid gap-x-8 lg:grid-cols-2">
-            <div>
-              <Row label="Name">{app.name}</Row>
-              <Row label="Email">{app.email}</Row>
-              <Row label="Phone">{app.phone}</Row>
-            </div>
-            <div>
-              <Row label="Applied For">{app.position_title}</Row>
-              <Row label="Applied On">{formatDateTime(app.created_at)}</Row>
-              <Row label="Location">{location}</Row>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Additional details */}
-      <div className="mb-4 rounded-lg bg-white p-6 shadow">
-        <h3 className="mb-4 text-sm font-semibold uppercase text-brand">Additional Details</h3>
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          <Info label="Status">
+      {/* Main details */}
+      <div className="mb-4 rounded-lg border-l-4 border-brand bg-white p-4 shadow sm:p-5">
+        {/* Row 1: applicant + status */}
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-gray-200 pb-4">
+          <Field icon={User} label="Applicant Name">
+            {app.name && <span className="text-lg font-semibold">{app.name}</span>}
+          </Field>
+          <div>
+            <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-brand">
+              <Flag size={14} />
+              Status
+            </p>
             <select
               value={app.application_status}
               onChange={handleStatusChange}
               disabled={savingStatus}
-              className="rounded border border-gray-300 bg-white px-3 py-2 text-sm capitalize outline-none focus:border-brand disabled:opacity-60"
+              className={`mt-1 rounded-full border-0 px-3 py-1.5 text-sm font-medium capitalize outline-none focus:ring-2 focus:ring-brand disabled:opacity-60 ${
+                statusStyles[app.application_status] || "bg-gray-200 text-gray-600"
+              }`}
             >
               <option value="new">New</option>
               <option value="reviewed">Reviewed</option>
               <option value="shortlisted">Shortlisted</option>
               <option value="rejected">Rejected</option>
             </select>
-          </Info>
-          <Info label="Resume">
-            {app.resume_path && (
-              <a
-                href={`${RESUME_URL}/${app.resume_path}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 break-all text-brand underline hover:text-brand-dark"
-              >
-                <FileText size={16} className="shrink-0" />
-                {app.resume_original_name || "Download resume"}
+          </div>
+        </div>
+
+        {/* Row 2: contact */}
+        <div className="grid grid-cols-1 gap-5 py-4 sm:grid-cols-2 lg:grid-cols-3">
+          <Field icon={Mail} label="Email">
+            {app.email && (
+              <a href={`mailto:${app.email}`} className="text-brand hover:underline">
+                {app.email}
               </a>
             )}
-          </Info>
-          <Info label="City">{app.city}</Info>
-          <Info label="Country">{app.country}</Info>
-          <Info label="Last Updated">{formatDateTime(app.updated_at)}</Info>
+          </Field>
+          <Field icon={Phone} label="Phone">
+            {app.phone && (
+              <a href={`tel:${app.phone}`} className="text-brand hover:underline">
+                {app.phone}
+              </a>
+            )}
+          </Field>
+          <Field icon={MapPin} label="Location">{location}</Field>
         </div>
-        <p className="mt-4 text-xs text-gray-500">
-         City and country were provided by the applicant.
-        </p>
+
+        {/* Row 3: application info */}
+        <div className="grid grid-cols-1 gap-5 border-t border-gray-200 pt-4 sm:grid-cols-2 lg:grid-cols-3">
+          <Field icon={Briefcase} label="Applied For">{app.position_title}</Field>
+          <Field icon={CalendarPlus} label="Applied On">{formatDateTime(app.created_at)}</Field>
+          <Field icon={CalendarClock} label="Last Updated">{formatDateTime(app.updated_at)}</Field>
+        </div>
       </div>
 
-      {/* Message */}
-      <div className="rounded-lg bg-white p-6 shadow">
-        <h3 className="mb-3 text-2xl font-semibold text-brand">Message</h3>
-        {app.message ? (
-          <p className="whitespace-pre-wrap text-gray-900">{app.message}</p>
-        ) : (
-          <p className="text-gray-500">No message provided.</p>
-        )}
+      {/* Message + resume */}
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-3">
+        <div className="lg:col-span-2">
+          <SectionCard icon={MessageSquare} title="Message">
+            {app.message ? (
+              <p className="whitespace-pre-wrap break-words text-gray-900">{app.message}</p>
+            ) : (
+              <p className="text-gray-500">No message provided.</p>
+            )}
+          </SectionCard>
+        </div>
+
+        <SectionCard icon={Paperclip} title="Resume">
+          {app.resume_path ? (
+            <a
+              href={`${RESUME_URL}/${app.resume_path}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-3 rounded-lg border border-gray-200 p-3 hover:border-brand hover:bg-[#fdf1f1]"
+            >
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-[#fdf1f1] text-brand">
+                <FileText size={20} />
+              </span>
+              <span className="min-w-0">
+                <span className="block break-all font-medium text-slate-900">
+                  {app.resume_original_name || "Download resume"}
+                </span>
+                <span className="text-xs text-gray-500">Click to open in a new tab</span>
+              </span>
+            </a>
+          ) : (
+            <p className="text-gray-500">No resume uploaded.</p>
+          )}
+          <p className="mt-4 text-xs text-gray-500">
+            City and country were provided by the applicant.
+          </p>
+        </SectionCard>
       </div>
     </div>
   );

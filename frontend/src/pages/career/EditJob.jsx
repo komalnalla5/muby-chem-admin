@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useMemo } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Save, X, ArrowLeft } from "lucide-react";
 import api from "../../services/api";
 import RichTextEditor from "../../components/RichTextEditor";
+import SearchableSelect from "../../components/SearchableSelect";
 
 const emptyForm = {
   job_title: "",
@@ -61,6 +62,11 @@ function EditJob() {
   const [loadError, setLoadError] = useState("");
   const [saving, setSaving] = useState(false);
   const formRef = useRef(null);
+
+   const unitOptions = useMemo(
+      () => units.map((b) => ({ value: b.id, label: b.title })),
+      [units]
+    );
 
   // load the job and the business unit options together
   useEffect(() => {
@@ -124,6 +130,7 @@ function EditJob() {
     const FIELD_ORDER = [
           "job_title",
           "business_unit_id",
+          "location",
           "sort_order",
           "job_description",
           "responsibilities",
@@ -151,6 +158,7 @@ function EditJob() {
      const newErrors = {};
         if (!form.job_title.trim()) newErrors.job_title = "Job title is required";
         if (!form.business_unit_id) newErrors.business_unit_id = "Please select a business unit";
+        if (!form.location) newErrors.location = "Please select a business unit";
         if (isEmptyHtml(form.job_description)) newErrors.job_description = "Job description is required";
         if (isEmptyHtml(form.responsibilities)) newErrors.responsibilities = "Job responsibility is required";
         if (isEmptyHtml(form.qualifications)) newErrors.qualifications = "Job qualification is required";
@@ -172,6 +180,7 @@ function EditJob() {
         let serverErrors;
         if (lower.includes("sort order")) serverErrors = { sort_order: message };
           else if (lower.includes("business unit")) serverErrors = { business_unit_id: message };
+          else if (lower.includes("location")) serverErrors = { location: message };
           else if (lower.includes("description")) serverErrors = { job_description: message };
           else if (lower.includes("responsibilit")) serverErrors = { responsibilities: message };
           else if (lower.includes("qualification")) serverErrors = { qualifications: message };
@@ -206,7 +215,7 @@ function EditJob() {
         <h1 className="text-2xl font-bold text-brand">Edit Job</h1>
         <Link
           to="/career"
-          className="flex items-center gap-2 rounded border border-gray-300 px-4 py-2 text-sm font-bold text-white hover:bg-gray-100 bg-[#8d8484]"
+          className="btn btn-back"
         >
           <ArrowLeft size={16} />
           Back
@@ -229,28 +238,24 @@ function EditJob() {
               />
             </Field>
             <Field name="business_unit_id" label="Business Unit" required error={errors.business_unit_id}>
-              <select
+              <SearchableSelect
                 name="business_unit_id"
                 value={form.business_unit_id}
                 onChange={handleChange}
+                options={unitOptions}
+                allLabel="Select business unit"
+                placeholder="Search business unit..."
                 className={`${inputClass(errors.business_unit_id)} bg-white`}
-              >
-                <option value="">Select business unit</option>
-                {units.map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {u.title}
-                  </option>
-                ))}
-              </select>
+              />
             </Field>
-            <Field label="Location">
+            <Field name="location" label="Location" required error={errors.location}>
               <input
                 type="text"
                 name="location"
                 value={form.location}
                 onChange={handleChange}
                 placeholder="e.g. Mumbai, India"
-                className={inputClass(false)}
+                className={inputClass(errors.location)}
               />
             </Field>
             <Field label="Shift Timing">
@@ -297,6 +302,7 @@ function EditJob() {
               required
               value={form.job_description}
               onChange={handleEditor("job_description")}
+              placeholder="Enter the job description and key details about this position."
               error={errors.job_description}
             />
             <EditorField
@@ -305,6 +311,7 @@ function EditJob() {
               required
               value={form.responsibilities}
               onChange={handleEditor("responsibilities")}
+               placeholder='Enter key responsibilities for this position...'
               error={errors.responsibilities}
             />
             <EditorField
@@ -313,6 +320,7 @@ function EditJob() {
               required
               value={form.qualifications}
               onChange={handleEditor("qualifications")}
+              placeholder='Enter required educational qualifications...'
               error={errors.qualifications}
             />
             <Field name="experience" label="Experience" required error={errors.experience}>
@@ -329,11 +337,13 @@ function EditJob() {
               label="Skills"
               value={form.skills}
               onChange={handleEditor("skills")}
+              placeholder='Enter required skills for this position...'
             />
             <EditorField
               label="Technical Knowledge"
               value={form.technical_knowledge}
               onChange={handleEditor("technical_knowledge")}
+              placeholder='Enter required technical knowledge and expertise...'
             />
           </div>
         </div>
@@ -343,14 +353,14 @@ function EditJob() {
           <button
             type="submit"
             disabled={saving}
-            className="flex items-center gap-2 rounded bg-brand px-4 py-2 text-sm text-white hover:bg-brand-dark disabled:opacity-60"
+            className="btn btn-update"
           >
             <Save size={16} />
             {saving ? "Saving..." : "Update"}
           </button>
           <Link
             to="/career"
-            className="flex items-center gap-2 rounded border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+            className="btn btn-cancel"
           >
             <X size={16} />
             Cancel
