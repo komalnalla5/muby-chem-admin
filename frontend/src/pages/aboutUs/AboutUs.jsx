@@ -240,7 +240,7 @@ function AboutUs() {
       {/* TABS */}
       <div className="flex items-center justify-between pt-2">
         <div className="flex items-baseline gap-3">
-        <h1 className="text-2xl font-bold text-brand">Tabs Section ok </h1>
+        <h1 className="text-2xl font-bold text-brand">Tabs Section </h1>
         </div>
         <div className="flex items-baseline gap-3" >
            <a

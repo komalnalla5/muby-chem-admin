@@ -96,11 +96,9 @@ function AddAboutTab({ nextSort, onCancel, onSuccess }) {
           Back
         </button>
       </div>
-
       <form onSubmit={handleSubmit}>
         <div className={card}>
           <div className="grid gap-4 sm:grid-cols-2">
-            {/* LEFT */}
             <div className="space-y-4">
               <ImageUpload
                 label="Tab Image"
@@ -122,8 +120,6 @@ function AddAboutTab({ nextSort, onCancel, onSuccess }) {
                 />
               </Field>
             </div>
-
-            {/* RIGHT */}
             <div className="space-y-4">
               <Field label="Title Name" required error={errors.title_name}>
                 <input
@@ -165,50 +161,54 @@ function AddAboutTab({ nextSort, onCancel, onSuccess }) {
                   </select>
                 </Field>
               </div>
-            </div>
-
+            </div>           
             {/* POINTS */}
             <div className="sm:col-span-2">
-              <label className="mb-1 block text-sm font-medium text-gray-700">Points</label>
-              <div className="space-y-2">
-                {points.map((point, i) => (
-                  <div key={i} className="flex items-start gap-2">
-                    <div className="w-60 shrink-0">
-                      <IconPicker
-                        value={form.point_icon}
-                        onChange={(name) => setForm({ ...form, point_icon: name })}
-                      />
-                    </div>
-                    <input
-                      value={point}
-                      onChange={(e) => updatePoint(i, e.target.value)}
-                      placeholder="e.g. Customer Delight: ..."
-                      className={inputClass(false)}
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+                <div className="shrink-0 sm:w-60">
+                  <Field label="Points Icon">
+                    <IconPicker
+                      value={form.point_icon}
+                      onChange={(name) => setForm({ ...form, point_icon: name })}
                     />
-                    <button
-                    type="button"
-                    onClick={addPoint}
-                    className="btn btn-primary btn-icon"
-                    title="Add point"
-                    >
-                    <Plus size={18} />
-                    </button>
-                    <button
-                    type="button"
-                    onClick={() => removePoint(i)}
-                    disabled={points.length === 1}
-                    className="btn btn-delete btn-icon"
-                    title="Remove point"
-                    >
-                    <X size={18} />
-                    </button>
+                  </Field>
+                </div>
+                <div className="min-w-0 flex-1">
+                  <label className="mb-1 block text-sm font-medium text-gray-700">Points</label>
+                  <div className="space-y-2">
+                    {points.map((point, i) => (
+                      <div key={i} className="flex items-start gap-2">
+                        <input
+                          value={point}
+                          onChange={(e) => updatePoint(i, e.target.value)}
+                          placeholder="e.g. Customer Delight: ..."
+                          className={inputClass(false)}
+                        />
+                        <button
+                          type="button"
+                          onClick={addPoint}
+                          className="btn btn-primary btn-icon"
+                          title="Add point"
+                        >
+                          <Plus size={18} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => removePoint(i)}
+                          disabled={points.length === 1}
+                          className="btn btn-delete btn-icon"
+                          title="Remove point"
+                        >
+                          <X size={18} />
+                        </button>
+                      </div>
+                    ))}
                   </div>
-                ))}
+                </div>
               </div>
             </div>
           </div>
         </div>
-
         <div className="flex gap-2">
           <button
             type="submit"

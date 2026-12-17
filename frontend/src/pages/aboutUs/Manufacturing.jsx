@@ -31,8 +31,7 @@ function Manufacturing() {
 
   if (loading) return <p>Loading...</p>;
 
-  const hasData = Boolean(data?.mfg_banner_title); //check value is avialble or not
-  // if no data yet: go straight to the Add form
+  const hasData = Boolean(data?.mfg_banner_title);
   if (!hasData || showForm) {
     return (
       <ManufacturingForm
@@ -46,7 +45,6 @@ function Manufacturing() {
   const card = "rounded-2xl border border-slate-200 bg-white p-6 shadow-sm";
   const label = "text-xs font-medium text-slate-500";
   const value = "mt-0.5 text-sm text-slate-800 break-words";
-
   const Item = ({ title, children }) => (
     <div>
       <p className={label}>{title}</p>
@@ -58,7 +56,7 @@ function Manufacturing() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <h1 className="text-xl font-bold text-slate-900">Manufacturing Overview ok</h1>
+          <h1 className="text-xl font-bold text-slate-900">Manufacturing Overview</h1>
         </div>
         <div className="flex items-center gap-2">
           <button
@@ -77,7 +75,6 @@ function Manufacturing() {
           </button>
         </div>
       </div>
-
       {/* BANNER */}
       <section className="relative h-64 overflow-hidden rounded-2xl bg-[#7b3031]">
         <img
@@ -102,15 +99,14 @@ function Manufacturing() {
           </span>
         </div>
       </section>
-
     {/* DESCRIPTION + EXPLORE */}
     <div className="grid gap-6 lg:grid-cols-2">
     <section className={card}>
         <h3 className="mb-3 text-lg font-semibold text-[#7b3031]">Description</h3>
-        <div
+      <div
         className="space-y-3 text-sm leading-relaxed text-slate-700 [overflow-wrap:anywhere] [&_strong]:text-slate-900"
         dangerouslySetInnerHTML={{ __html: data.mfg_description }}
-        />
+      />
     </section>
     <section className={card}>
         <h3 className="mb-3 text-lg font-semibold text-[#7b3031]">Explore & Video</h3>
@@ -132,7 +128,6 @@ function Manufacturing() {
         </div>
     </section>
     </div>
-
       {/* SEO */}
       <section className={card}>
         <h3 className="mb-3 text-lg font-semibold text-[#7b3031]">SEO Meta</h3>
