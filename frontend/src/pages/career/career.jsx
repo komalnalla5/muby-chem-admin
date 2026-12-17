@@ -1,11 +1,12 @@
 import { Link } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { Search, X, Plus, Trash2, Pencil, Eye , FolderKanban, MailQuestionMark } from "lucide-react";
 import Swal from "sweetalert2";
 import api from "../../services/api";
-
+import SearchableSelect from "../../components/SearchableSelect";
 const emptyFilters = { search: "", location: "", business_unit_id: "", status: "" };
 const pageSize = 10;
+
 
 function Career() {
   const [jobs, setJobs] = useState([]);
@@ -20,6 +21,16 @@ function Career() {
   const [newCount, setNewCount] = useState(0);
   const [locations, setLocations] = useState([]);
   const [businessUnits, setBusinessUnits] = useState([]);
+
+  // memoize options (optional but tidy)
+const buOptions = useMemo(
+  () => businessUnits.map((b) => ({ value: b.id, label: b.title })),
+  [businessUnits]
+);
+const locationOptions = useMemo(
+  () => locations.map((l) => ({ value: l, label: l })),
+  [locations]
+);
 
 // count of new applications for the badge
 useEffect(() => {
@@ -90,8 +101,8 @@ useEffect(() => {
   // Delete job (soft delete -> moves to trash)
   const handleDelete = async (job) => {
     const result = await Swal.fire({
-      title: "Move to trash?",
-      text: `"${job.job_title}" will be moved to Trash. You can restore it later from the Trash page.`,
+      title: "Delete permanently?",
+      html: `<b>"${job.job_title}"</b> will be permanently deleted. This cannot be undone.`,
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#773135",
@@ -108,7 +119,7 @@ useEffect(() => {
       else setReload((n) => n + 1);
 
       Swal.fire({
-        title: "Moved to trash",
+        title: "Deleted",
         icon: "success",
         confirmButtonColor: "#773135",
         timer: 1500,
@@ -134,28 +145,28 @@ useEffect(() => {
         <div className="flex items-center gap-2">
         <Link
           to="/career/add"
-          className="flex items-center gap-2 rounded bg-brand px-4 py-2 text-sm text-white hover:bg-brand-dark"
+          className="btn-add"
         >
           <Plus size={16} />
           Add Job
         </Link>
          <Link
           to="/business-units"
-          className="flex items-center gap-2 rounded border border-gray-300 bg-white px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+          className="btn-blue"
         >
           <FolderKanban size={16} />
          Business Unit
         </Link>
          <Link
           to="/career-applications"
-          className="flex items-center gap-2 rounded border border-gray-300 bg-white px-4 py-2 text-sm text-gray-700 hover:bg-gray-50"
+          className="btn-app"
         >
           <MailQuestionMark size={16} />
           Application
             {newCount > 0 && (
                 <span
                 title={`${newCount} new application${newCount > 1 ? "s" : ""}`}
-                className="min-w-[1.5rem] rounded-md bg-red-600 px-2 py-0.5 text-center text-xs font-bold text-white"
+                className="min-w-[1.5rem] rounded-md bg-red-700 px-2 py-0.5 text-center text-xs font-bold text-white"
                 >
                 {newCount > 99 ? "99+" : newCount}
                 </span>
@@ -181,32 +192,26 @@ useEffect(() => {
 
             <div>
               <label className="mb-1 block text-sm font-medium text-gray-700">Business Unit</label>
-              <select
+              <SearchableSelect
                 name="business_unit_id"
                 value={filters.business_unit_id}
                 onChange={handleChange}
+                options={buOptions}
+                placeholder="Search business unit..."
                 className={`${inputClass} bg-white`}
-              >
-                <option value="">All</option>
-                {businessUnits.map((b) => (
-                  <option key={b.id} value={b.id}>{b.title}</option>
-                ))}
-              </select>
+              />
             </div>
 
             <div>
               <label className="mb-1 block text-sm font-medium text-gray-700">Location</label>
-              <select
+              <SearchableSelect
                 name="location"
                 value={filters.location}
                 onChange={handleChange}
+                options={locationOptions}
+                placeholder="Search location..."
                 className={`${inputClass} bg-white`}
-              >
-                <option value="">All</option>
-                {locations.map((loc) => (
-                  <option key={loc} value={loc}>{loc}</option>
-                ))}
-              </select>
+              />
             </div>
           <div>
             <label className="mb-1 block text-sm font-medium text-gray-700">Status</label>
@@ -224,7 +229,7 @@ useEffect(() => {
           <div className="flex items-end gap-2">
             <button
               type="submit"
-              className="flex items-center gap-2 rounded bg-brand px-4 py-2 text-sm text-white hover:bg-brand-dark"
+              className="btn btn-search"
             >
               <Search size={16} />
               Search
@@ -232,7 +237,7 @@ useEffect(() => {
             <button
               type="button"
               onClick={handleReset}
-              className="flex items-center gap-2 rounded border border-gray-300 px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+              className="btn btn-reset"
             >
               <X size={16} />
               Reset
@@ -299,14 +304,14 @@ useEffect(() => {
                       <Link
                         to={`/career/view/${j.id}`}
                         title="View"
-                        className="rounded-md bg-green-600 p-2 text-white hover:bg-green-700"
+                        className="rounded-md bg-orange-50 p-2 text-orange-600 hover:bg-orange-600 hover:text-white"
                       >
                         <Eye size={18} />
                       </Link>
                       <Link
                         to={`/career/edit/${j.id}`}
                         title="Edit"
-                        className="rounded-md bg-[#1f71f3] p-2 text-white hover:bg-[#1a5fd1]"
+                        className="rounded bg-blue-50 p-2 text-blue-600 hover:bg-blue-600 hover:text-white"
                       >
                         <Pencil size={18} />
                       </Link>
@@ -314,7 +319,7 @@ useEffect(() => {
                         type="button"
                         onClick={() => handleDelete(j)}
                         title="Delete"
-                        className="rounded-md bg-red-600 p-2 text-white hover:bg-red-700"
+                        className="rounded bg-red-50 p-2 text-red-600 hover:bg-red-600 hover:text-white"
                       >
                         <Trash2 size={18} />
                       </button>

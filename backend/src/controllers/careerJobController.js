@@ -145,6 +145,7 @@ export const createJob = async (req, res) => {
     const jobresponsibilities = richText(body.responsibilities);
     const jobqualifications = richText(body.qualifications);
     const jobexperience = clean(body.experience);
+    const jobLocation = clean(body.location);
 
     if (!jobTitle) {
       return res.status(400).json({ success: false, message: "Job title is required" });
@@ -163,6 +164,10 @@ export const createJob = async (req, res) => {
     }
     if (!jobexperience) {
       return res.status(400).json({ success: false, message: "Job experience is required" });
+    }
+
+    if (!jobLocation) {
+      return res.status(400).json({ success: false, message: "Job location is required" });
     }
 
     // the business unit must exist
@@ -191,7 +196,7 @@ export const createJob = async (req, res) => {
       [
         businessUnitId,
         jobTitle,
-        clean(body.location),
+        jobLocation,
         jobDescription,
         jobresponsibilities,
         jobqualifications,
@@ -276,6 +281,7 @@ export const updateJob = async (req, res) => {
     const jobresponsibilities = richText(body.responsibilities);
     const jobqualifications = richText(body.qualifications);
     const jobexperience = clean(body.experience);
+    const jobLocation = clean(body.location);
 
     if (!jobTitle) {
       return res.status(400).json({ success: false, message: "Job title is required" });
@@ -298,6 +304,9 @@ export const updateJob = async (req, res) => {
     }
     if (!jobexperience) {
       return res.status(400).json({ success: false, message: "Job experience is required" });
+    }
+    if (!jobLocation) {
+      return res.status(400).json({ success: false, message: "Job location is required" });
     }
     // the job must exist and not be in the trash
     const [jobs] = await pool.query(
@@ -336,7 +345,7 @@ export const updateJob = async (req, res) => {
       [
         businessUnitId,
         jobTitle,
-        clean(body.location),
+        jobLocation,
         jobDescription,
         jobresponsibilities,
         jobqualifications,

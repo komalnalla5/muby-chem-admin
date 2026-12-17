@@ -278,79 +278,111 @@ function HomeList() {
       </Section>
 
       {/* ===== CAREER PAGE ===== */}
-      <h2 className="mb-2 mt-6 text-lg font-bold text-gray-800">Career Page</h2>
-      {career ? (
-        <>
-          <div className="relative overflow-hidden rounded-2xl bg-gray-200">
-            {career.hero_image ? (
-              <img
-                src={`${BANNER_URL}/${career.hero_image}`}
-                alt={career.hero_img_alt_text}
-                className="h-64 w-full object-cover sm:h-72"
-              />
-            ) : (
-              <div className="h-64 sm:h-72" />
-            )}
-            <div className="absolute bottom-0 left-0 max-w-xl rounded-tr-3xl bg-white/90 p-5">
-              <h3 className="text-2xl font-semibold text-brand">{career.hero_title}</h3>
-              {career.hero_subtitle && (
-                <p className="mt-2 text-sm text-gray-800">{career.hero_subtitle}</p>
-              )}
-            </div>
-          </div>
-          <p className="mt-2 text-xs text-gray-600">
-            Alt text: {career.hero_img_alt_text || "Not set"}
-          </p>
-
-          <Section title="Career content">
-            <DetailRow label="Career header">{career.career_header}</DetailRow>
-            <DetailRow label="Career content">
-              <RichText html={career.career_content} />
-            </DetailRow>
-          </Section>
-
-          <Section title="Other images and applications">
-            <div className="grid gap-5 sm:grid-cols-2">
-              <ImageBox
-                label="Certified image"
-                file={career.certified_image}
-                alt={career.certified_img_alt_text}
-              />
-              <ImageBox
-                label="Apply image"
-                file={career.apply_image}
-                alt={career.apply_img_alt_text}
-              />
-            </div>
-            <div className="mt-3 grid gap-x-8 border-t border-gray-100 pt-2 md:grid-cols-2">
-              <DetailRow label="Applications are sent to">{career.receiver_email}</DetailRow>
-              <DetailRow label="Last updated">
-                {career.updated_at && new Date(career.updated_at).toLocaleString("en-IN")}
-              </DetailRow>
-            </div>
-          </Section>
-
-          <Section title="Career page SEO">
-            <div className="grid gap-x-8 md:grid-cols-2">
-              <DetailRow label="Meta title">{career.meta_title}</DetailRow>
-              <DetailRow label="Canonical URL">{career.meta_canonical}</DetailRow>
-              <DetailRow label="Meta description">{career.meta_description}</DetailRow>
-              <DetailRow label="Meta keywords">
-                {career.meta_keyword && <Keywords value={career.meta_keyword} />}
-              </DetailRow>
-              <DetailRow label="Meta schema">
-                {career.meta_schema && <SchemaBlock value={career.meta_schema} />}
-              </DetailRow>
-            </div>
-          </Section>
-        </>
+    <h2 className="mb-2 mt-6 text-lg font-bold text-gray-800">Career Page</h2>
+{career ? (
+  <>
+    {/* Hero */}
+    <div className="relative overflow-hidden rounded-2xl border border-gray-200 bg-gray-200 shadow-sm">
+      {career.hero_image ? (
+        <img
+          src={`${BANNER_URL}/${career.hero_image}`}
+          alt={career.hero_img_alt_text}
+          className="h-64 w-full object-cover sm:h-72"
+        />
       ) : (
-        <Section>
-          <p className="text-sm italic text-gray-400">
-            Career page settings are not set yet. Click "Edit Setting" to add them.
-          </p>
-        </Section>
+        <div className="h-64 sm:h-72" />
       )}
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
+      <div className="absolute bottom-0 left-0 max-w-xl rounded-tr-3xl bg-white/95 p-5 shadow-md backdrop-blur-sm">
+        <h3 className="text-2xl font-semibold text-brand">{career.hero_title}</h3>
+        {career.hero_subtitle && (
+          <p className="mt-2 text-sm text-gray-700">{career.hero_subtitle}</p>
+        )}
+      </div>
+    </div>
+    <p className="mt-2 text-xs text-gray-500">
+      <span className="font-medium text-gray-600">Alt text:</span>{" "}
+      {career.hero_img_alt_text || "Not set"}
+    </p>
+
+    {/* Career content (now includes email + last updated) */}
+    <Section title="Career content">
+      <div className="grid gap-6 lg:grid-cols-3">
+        {/* Left: header + content */}
+        <div className="lg:col-span-2">
+          <DetailRow label="Career header">{career.career_header}</DetailRow>
+          <DetailRow label="Career content">
+            <RichText html={career.career_content} />
+          </DetailRow>
+        </div>
+
+        {/* Right: info cards */}
+        <div className="flex flex-col gap-4 lg:border-l lg:border-gray-100 lg:pl-6">
+          <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
+            <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
+              Applications are sent to
+            </p>
+            <p className="mt-1 break-all text-sm font-semibold text-gray-800">
+              {career.receiver_email || "Not set"}
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
+            <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
+              Last updated
+            </p>
+            <p className="mt-1 text-sm font-semibold text-gray-800">
+              {career.updated_at
+                ? new Date(career.updated_at).toLocaleString("en-IN")
+                : "—"}
+            </p>
+          </div>
+        </div>
+      </div>
+    </Section>
+
+    {/* Other images */}
+    <Section title="Other images">
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div className="rounded-xl border border-gray-300 bg-white p-3 shadow-sm">
+          <ImageBox
+            label="Certified image"
+            file={career.certified_image}
+            alt={career.certified_img_alt_text}
+          />
+        </div>
+        <div className="rounded-xl border border-gray-300 bg-white p-3 shadow-sm">
+          <ImageBox
+            label="Apply image"
+            file={career.apply_image}
+            alt={career.apply_img_alt_text}
+          />
+        </div>
+      </div>
+    </Section>
+
+    {/* SEO */}
+    <Section title="Career page SEO">
+      <div className="grid gap-x-8 md:grid-cols-2">
+        <DetailRow label="Meta title">{career.meta_title}</DetailRow>
+        <DetailRow label="Canonical URL">{career.meta_canonical}</DetailRow>
+        <DetailRow label="Meta description">{career.meta_description}</DetailRow>
+        <DetailRow label="Meta keywords">
+          {career.meta_keyword && <Keywords value={career.meta_keyword} />}
+        </DetailRow>
+        <DetailRow label="Meta schema">
+          {career.meta_schema && <SchemaBlock value={career.meta_schema} />}
+        </DetailRow>
+      </div>
+    </Section>
+  </>
+) : (
+  <Section>
+    <p className="text-sm italic text-gray-400">
+      Career page settings are not set yet. Click "Edit Setting" to add them.
+    </p>
+  </Section>
+)}
     </div>
   );
 }
