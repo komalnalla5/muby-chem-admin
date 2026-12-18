@@ -27,8 +27,7 @@ import AboutUs from "./pages/aboutUs/AboutUs";
 import AboutUsHome from "./pages/aboutUs/AboutUsHome";
 import Manufacturing from "./pages/aboutUs/Manufacturing";
 import Researchdev from "./pages/aboutUs/ResearchDev";
-
-
+import BlogList from "./pages/blog/BlogList";
 
 
 // sidebar menu on click open page wich added here
@@ -67,13 +66,15 @@ function App() {
         <Route path="/career/add" element={<AddJob />} />
         <Route path="/career/view/:id" element={<ViewJob />} />
         <Route path="/career/edit/:id" element={<EditJob />} />
-
         <Route path="/business-units" element={<BusinessUnits />} />
         <Route path="/business-units/add" element={<BusinessUnitForm />} />
         <Route path="/business-units/edit/:id" element={<BusinessUnitForm />} />
-
         <Route path="/career-applications" element={<CareerApplications />} />
         <Route path="/career-applications/view/:id" element={<ViewCareerApplication />} />
+
+
+        {/* blog */}
+        <Route path="/blog" element={<BlogList />} />
 
           <Route
             path="*"

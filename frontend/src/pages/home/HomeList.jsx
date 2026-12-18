@@ -219,7 +219,7 @@ function HomeList() {
 
       {/* Home page SEO details */}
       <Section title="Home page SEO">
-       <div className="grid grid-cols-1 gap-x-8 md:grid-cols-2">
+         <div className="grid grid-cols-1 gap-x-8 md:grid-cols-2">
           <DetailRow label="Meta title">{home.meta_title}</DetailRow>
           <DetailRow label="Canonical URL">{home.meta_canonical}</DetailRow>
           <DetailRow label="Meta description">{home.meta_description}</DetailRow>
@@ -278,113 +278,155 @@ function HomeList() {
       </Section>
 
       {/* ===== CAREER PAGE ===== */}
-    <h2 className="mb-2 mt-6 text-lg font-bold text-gray-800">Career Page</h2>
-{career ? (
-  <>
-    {/* Hero */}
-    <div className="relative overflow-hidden rounded-2xl border border-gray-200 bg-gray-200 shadow-sm">
-      {career.hero_image ? (
-        <img
-          src={`${BANNER_URL}/${career.hero_image}`}
-          alt={career.hero_img_alt_text}
-          className="h-64 w-full object-cover sm:h-72"
-        />
-      ) : (
-        <div className="h-64 sm:h-72" />
-      )}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
-      <div className="absolute bottom-0 left-0 max-w-xl rounded-tr-3xl bg-white/95 p-5 shadow-md backdrop-blur-sm">
-        <h3 className="text-2xl font-semibold text-brand">{career.hero_title}</h3>
-        {career.hero_subtitle && (
-          <p className="mt-2 text-sm text-gray-700">{career.hero_subtitle}</p>
-        )}
-      </div>
-    </div>
-    <p className="mt-2 text-xs text-gray-500">
-      <span className="font-medium text-gray-600">Alt text:</span>{" "}
-      {career.hero_img_alt_text || "Not set"}
-    </p>
+      <h2 className="mb-2 mt-6 text-lg font-bold text-gray-800">Career Page</h2>
+      {career ? (
+        <>
+          {/* Hero */}
+          <div className="relative overflow-hidden rounded-2xl border border-gray-200 bg-gray-200 shadow-sm">
+            {career.hero_image ? (
+              <img
+                src={`${BANNER_URL}/${career.hero_image}`}
+                alt={career.hero_img_alt_text}
+                className="h-64 w-full object-cover sm:h-72"
+              />
+            ) : (
+              <div className="h-64 sm:h-72" />
+            )}
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent" />
+            <div className="absolute bottom-0 left-0 max-w-xl rounded-tr-3xl bg-white/95 p-5 shadow-md backdrop-blur-sm">
+              <h3 className="text-2xl font-semibold text-brand">{career.hero_title}</h3>
+              {career.hero_subtitle && (
+                <p className="mt-2 text-sm text-gray-700">{career.hero_subtitle}</p>
+              )}
+            </div>
+          </div>
+          <p className="mt-2 text-xs text-gray-500">
+            <span className="font-medium text-gray-600">Alt text:</span>{" "}
+            {career.hero_img_alt_text || "Not set"}
+          </p>
 
-    {/* Career content (now includes email + last updated) */}
-    <Section title="Career content">
-      <div className="grid gap-6 lg:grid-cols-3">
-        {/* Left: header + content */}
-        <div className="lg:col-span-2">
-          <DetailRow label="Career header">{career.career_header}</DetailRow>
-          <DetailRow label="Career content">
-            <RichText html={career.career_content} />
+          {/* Career content (now includes email + last updated) */}
+          <Section title="Career content">
+            <div className="grid gap-6 lg:grid-cols-3">
+              {/* Left: header + content */}
+              <div className="lg:col-span-2">
+                <DetailRow label="Career header">{career.career_header}</DetailRow>
+                <DetailRow label="Career content">
+                  <RichText html={career.career_content} />
+                </DetailRow>
+              </div>
+
+              {/* Right: info cards */}
+              <div className="flex flex-col gap-4 lg:border-l lg:border-gray-100 lg:pl-6">
+                <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
+                  <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
+                    Applications are sent to
+                  </p>
+                  <p className="mt-1 break-all text-sm font-semibold text-gray-800">
+                    {career.receiver_email || "Not set"}
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
+                  <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
+                    Last updated
+                  </p>
+                  <p className="mt-1 text-sm font-semibold text-gray-800">
+                    {career.updated_at
+                      ? new Date(career.updated_at).toLocaleString("en-IN")
+                      : "—"}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </Section>
+
+          {/* Other images */}
+          <Section title="Other images">
+            <div className="grid gap-5 sm:grid-cols-2">
+              <div className="rounded-xl border border-gray-300 bg-white p-3 shadow-sm">
+                <ImageBox
+                  label="Certified image"
+                  file={career.certified_image}
+                  alt={career.certified_img_alt_text}
+                />
+              </div>
+              <div className="rounded-xl border border-gray-300 bg-white p-3 shadow-sm">
+                <ImageBox
+                  label="Apply image"
+                  file={career.apply_image}
+                  alt={career.apply_img_alt_text}
+                />
+              </div>
+            </div>
+          </Section>
+
+          {/* SEO */}
+          <Section title="Career page SEO">
+            <div className="grid gap-x-8 md:grid-cols-2">
+              <DetailRow label="Meta title">{career.meta_title}</DetailRow>
+              <DetailRow label="Canonical URL">{career.meta_canonical}</DetailRow>
+              <DetailRow label="Meta description">{career.meta_description}</DetailRow>
+              <DetailRow label="Meta keywords">
+                {career.meta_keyword && <Keywords value={career.meta_keyword} />}
+              </DetailRow>
+              <DetailRow label="Meta schema">
+                {career.meta_schema && <SchemaBlock value={career.meta_schema} />}
+              </DetailRow>
+            </div>
+          </Section>
+        </>
+      ) : (
+        <Section>
+          <p className="text-sm italic text-gray-400">
+            Career page settings are not set yet. Click "Edit Setting" to add them.
+          </p>
+        </Section>
+      )}
+
+   {/* ===== BLOG PAGE ===== */}
+    <h2 className="mb-2 mt-2 text-lg font-bold text-gray-800">Blog Page</h2>
+      <Section title="Banner and content">
+        <div className="flex flex-col gap-5 sm:flex-row">
+          <div className="shrink-0">
+            <p className="mb-1 text-xs text-gray-600">Blog banner image</p>
+            {home.blog_banner_img ? (
+              <img
+                src={`${BANNER_URL}/${home.blog_banner_img}`}
+                alt={home.blog_banner_alt_txt}
+                className="h-58 w-full rounded-lg object-cover sm:w-99"
+              />
+            ) : (
+              <div className="flex h-44 w-full items-center justify-center rounded-lg bg-gray-100 text-xs italic text-gray-400 sm:w-72">
+                No image
+              </div>
+            )}
+          </div>
+          <div className="min-w-0 flex-1 ml-4">
+            <DetailRow label="Blog heading">{home.blog_banner_heading}</DetailRow>
+            <DetailRow label="Banner title">{home.blog_banner_title}</DetailRow>
+            <DetailRow label="Banner alt text">{home.blog_banner_alt_txt}</DetailRow>
+          </div>
+        </div>
+      </Section>
+      {/* products SEO */}
+      <Section title="Blog page SEO">
+        <div className="grid gap-x-8 md:grid-cols-2">
+          <DetailRow label="Meta title">{home.blog_meta_title}</DetailRow>
+          <DetailRow label="Canonical URL">{home.blog_meta_canonical}</DetailRow>
+          <DetailRow label="Meta description">{home.blog_meta_description}</DetailRow>
+          <DetailRow label="Meta keywords">
+            {home.pro_meta_keyword && <Keywords value={home.blog_meta_keyword} />}
+          </DetailRow>
+          <DetailRow label="Meta schema">
+            {home.pro_meta_schema && <SchemaBlock value={home.blog_meta_schema} />}
           </DetailRow>
         </div>
+      </Section>
+      {/* End */}
 
-        {/* Right: info cards */}
-        <div className="flex flex-col gap-4 lg:border-l lg:border-gray-100 lg:pl-6">
-          <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
-            <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
-              Applications are sent to
-            </p>
-            <p className="mt-1 break-all text-sm font-semibold text-gray-800">
-              {career.receiver_email || "Not set"}
-            </p>
-          </div>
-
-          <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
-            <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
-              Last updated
-            </p>
-            <p className="mt-1 text-sm font-semibold text-gray-800">
-              {career.updated_at
-                ? new Date(career.updated_at).toLocaleString("en-IN")
-                : "—"}
-            </p>
-          </div>
-        </div>
-      </div>
-    </Section>
-
-    {/* Other images */}
-    <Section title="Other images">
-      <div className="grid gap-5 sm:grid-cols-2">
-        <div className="rounded-xl border border-gray-300 bg-white p-3 shadow-sm">
-          <ImageBox
-            label="Certified image"
-            file={career.certified_image}
-            alt={career.certified_img_alt_text}
-          />
-        </div>
-        <div className="rounded-xl border border-gray-300 bg-white p-3 shadow-sm">
-          <ImageBox
-            label="Apply image"
-            file={career.apply_image}
-            alt={career.apply_img_alt_text}
-          />
-        </div>
-      </div>
-    </Section>
-
-    {/* SEO */}
-    <Section title="Career page SEO">
-      <div className="grid gap-x-8 md:grid-cols-2">
-        <DetailRow label="Meta title">{career.meta_title}</DetailRow>
-        <DetailRow label="Canonical URL">{career.meta_canonical}</DetailRow>
-        <DetailRow label="Meta description">{career.meta_description}</DetailRow>
-        <DetailRow label="Meta keywords">
-          {career.meta_keyword && <Keywords value={career.meta_keyword} />}
-        </DetailRow>
-        <DetailRow label="Meta schema">
-          {career.meta_schema && <SchemaBlock value={career.meta_schema} />}
-        </DetailRow>
-      </div>
-    </Section>
-  </>
-) : (
-  <Section>
-    <p className="text-sm italic text-gray-400">
-      Career page settings are not set yet. Click "Edit Setting" to add them.
-    </p>
-  </Section>
-)}
     </div>
-  );
+    );
 }
 
 export default HomeList;

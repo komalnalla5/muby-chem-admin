@@ -12,6 +12,8 @@ import careerJobRoutes from "./routes/careerJobRoutes.js";
 import businessUnitRoutes from "./routes/businessUnitRoutes.js";
 import careerApplicationRoutes from "./routes/careerApplicationRoutes.js";
 import careerPageRoutes from "./routes/careerPageRoutes.js"
+import blogRoutes from "./routes/blogRoutes.js"
+
 const app = express();
 
 app.use(cors({ origin: (process.env.CORS_ORIGIN || "").split(",") }));
@@ -32,5 +34,6 @@ app.use("/api/career", careerJobRoutes);
 app.use("/api/business-units", businessUnitRoutes);
 
 app.use("/api/career-applications", careerApplicationRoutes);
+app.use("/api/blog", blogRoutes);
 
 export default app;

@@ -5,7 +5,6 @@ import ImageUpload from "../../components/ImageUpload";
 import RichTextEditor from "../../components/RichTextEditor";
 import { BANNER_URL } from "../../config";
 import api from "../../services/api";
-
 import CareerSettingsFields, { careerErrorKey } from "../career/CareerSettingsFields";
 
 
@@ -52,7 +51,8 @@ function HomeForm() {
   const navigate = useNavigate();
   const [saving, setSaving] = useState(false);
   const [proImageFile, setProImageFile] = useState(null);
-  const [existing, setExisting] = useState({ banner_img: "", pro_banner_img: "" });
+  const [blogImageFile, setBlogImageFile] = useState(null);
+  const [existing, setExisting] = useState({ banner_img: "", pro_banner_img: "", blog_banner_img: "", });
   const [career, setCareer] = useState(emptyCareer);
   const [careerExisting, setCareerExisting] = useState(emptyCareerImages);
   const [careerFiles, setCareerFiles] = useState(emptyCareerFiles);
@@ -82,6 +82,15 @@ function HomeForm() {
     pro_meta_description:"",
     pro_meta_schema:"",
     pro_meta_canonical:"",
+    blog_banner_alt_txt: "",
+    blog_banner_heading: "",
+    blog_banner_title: "",
+    blog_meta_title: "",
+    blog_meta_keyword: "",
+    blog_meta_description: "",
+    blog_meta_schema: "",
+    blog_meta_canonical: "",
+    
   });
 
   const handleChange = (e) => {
@@ -102,9 +111,10 @@ function HomeForm() {
             });
             return next;
           });
-          setExisting({
+           setExisting({
             banner_img: row.banner_img || "",
             pro_banner_img: row.pro_banner_img || "",
+            blog_banner_img: row.blog_banner_img || "",
           });
         } catch (err) {
           console.error("Load home error:", err);
@@ -114,8 +124,8 @@ function HomeForm() {
     }, [id, isEdit]);
     // End
 
-    // career settings are a single row, so load them on the Add page too
-useEffect(() => {
+  // career settings are a single row, so load them on the Add page too
+  useEffect(() => {
   const loadCareer = async () => {
     try {
       const res = await api.get("/career-page");
@@ -178,7 +188,9 @@ const validate = () => {
   if (!form.market_heading.trim()) found.market_heading = "Market heading is required";
   if (!isEdit && !proImageFile) found.pro_image = "Product banner image is required";
   if (!stripTags(form.muby_chem_expertise)) found.muby_chem_expertise = "Mubychem expertise is required";
-
+   // blog section
+  if (!form.blog_banner_heading.trim()) found.blog_banner_heading = "Blog banner heading is required";
+  if (!existing.blog_banner_img && !blogImageFile) found.blog_image = "Blog banner image is required";
   // career section
   if (!career.hero_title.trim()) found.career_hero_title = "Career hero title is required";
   if (!careerExisting.hero_image && !careerFiles.hero_image) {
@@ -187,8 +199,8 @@ const validate = () => {
   if (career.receiver_email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(career.receiver_email.trim())) {
     found.career_receiver_email = "Enter a valid email address";
   }
-  return found;
-};
+    return found;
+  };
 
   const handleSubmit = async (e) => {
   e.preventDefault();
@@ -205,7 +217,6 @@ const validate = () => {
     setSaving(true);
     const data = new FormData();
     Object.entries(form).forEach(([key, value]) => data.append(key, value ?? ""));
-
     // career meta fields get a prefix, because the home form already uses meta_title etc.
     Object.entries(career).forEach(([key, value]) => {
       data.append(key.startsWith("meta_") ? `career_${key}` : key, value ?? "");
@@ -213,6 +224,7 @@ const validate = () => {
 
     if (imageFile) data.append("banner_img", imageFile);
     if (proImageFile) data.append("pro_banner_img", proImageFile);
+    if (blogImageFile) data.append("blog_banner_img", blogImageFile);
     Object.entries(careerFiles).forEach(([key, file]) => {
       if (file) data.append(key, file);
     });
@@ -353,8 +365,6 @@ const validate = () => {
             </Field>
           </div>
         </div>
-
-        {/* SEO */}
         <div className="mb-4 rounded-lg bg-white p-6 shadow">
           <h2 className="mb-4 text-sm font-semibold uppercase text-brand">
            Home / Page SEO Meta
@@ -479,7 +489,6 @@ const validate = () => {
             </Field>
           </div>
         </div>
-        {/* product seo setting */}
         <div className="mb-4 rounded-lg bg-white p-6 shadow">
           <h2 className="mb-4 text-sm font-semibold uppercase text-brand">
            Product / Page SEO Meta
@@ -553,13 +562,126 @@ const validate = () => {
             onEditor={handleCareerEditor}
             onFile={handleCareerFile}
           />
-
           {careerState === "failed" && (
             <div className="mb-4 rounded border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-700">
               Could not load the career page settings, so saving is disabled to protect them.
               Refresh the page and try again.
             </div>
           )}
+
+          {/* Blog page settings */}
+         <h1 className="text-2xl font-bold text-brand mb-3">
+          {isEdit ? "Edit Blog Setting" : "Add Blog Setting"}
+        </h1>
+        <div className="mb-4 rounded-lg bg-white p-6 shadow">
+          <h2 className="mb-4 text-sm font-semibold uppercase text-brand">
+            BLOG / Page Settings
+          </h2>
+          <div className="grid items-start gap-5 sm:grid-cols-2">
+            <ImageUpload
+              label="Blog Banner Image"
+              required
+              file={blogImageFile}
+              existingUrl={existing.blog_banner_img ? `${BANNER_URL}/${existing.blog_banner_img}` : ""}
+              className="h-[300px]"
+              onChange={(file) => {
+                setBlogImageFile(file);
+                setErrors((prev) => ({ ...prev, blog_image: "" }));
+              }}
+              error={errors.blog_image}
+            />
+            <div className="space-y-4">
+              <Field label="Banner Heading" required error={errors.blog_banner_heading}>
+                <input
+                  type="text"
+                  name="blog_banner_heading"
+                  value={form.blog_banner_heading}
+                  onChange={handleChange}
+                  placeholder="e.g. Blogs"
+                  className={inputClass(errors.blog_banner_heading)}
+                />
+              </Field>
+              <Field label="Banner Title">
+                <input
+                  type="text"
+                  name="blog_banner_title"
+                  value={form.blog_banner_title}
+                  onChange={handleChange}
+                  placeholder="e.g. Muby Chem Private Limited"
+                  className={inputClass(false)}
+                />
+              </Field>
+              <Field label="Banner Image Alt Text">
+                <input
+                  type="text"
+                  name="blog_banner_alt_txt"
+                  value={form.blog_banner_alt_txt}
+                  onChange={handleChange}
+                  placeholder="e.g. blog-banner-img"
+                  className={inputClass(false)}
+                />
+              </Field>
+            </div>
+          </div>
+        </div>
+        <div className="mb-4 rounded-lg bg-white p-6 shadow">
+          <h2 className="mb-4 text-sm font-semibold uppercase text-brand">
+            Blog / Page SEO Meta
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Meta Title">
+              <textarea
+                name="blog_meta_title"
+                value={form.blog_meta_title}
+                onChange={handleChange}
+                rows="3"
+                placeholder="e.g. Blogs | Mubychem Pvt. Ltd."
+                className={inputClass(false)}
+              />
+            </Field>
+            <Field label="Meta Keyword (separate with commas)">
+              <textarea
+                name="blog_meta_keyword"
+                value={form.blog_meta_keyword}
+                onChange={handleChange}
+                rows="3"
+                placeholder="e.g. Mubychem blog, chemical industry news..."
+                className={inputClass(false)}
+              />
+            </Field>
+            <Field label="Meta Description">
+              <textarea
+                name="blog_meta_description"
+                value={form.blog_meta_description}
+                onChange={handleChange}
+                rows="3"
+                placeholder="e.g. Read the latest articles from Mubychem..."
+                className={inputClass(false)}
+              />
+            </Field>
+            <Field label="Meta Schema">
+              <textarea
+                name="blog_meta_schema"
+                value={form.blog_meta_schema}
+                onChange={handleChange}
+                rows="3"
+                placeholder="e.g. { &quot;@context&quot;: &quot;https://schema.org&quot;, &quot;name&quot;: &quot;Blogs&quot; }"
+                className={inputClass(false)}
+              />
+            </Field>
+            <Field label="Canonical Link">
+              <textarea
+                name="blog_meta_canonical"
+                value={form.blog_meta_canonical}
+                onChange={handleChange}
+                rows="3"
+                placeholder="e.g. https://www.example.com/blogs"
+                className={inputClass(false)}
+              />
+            </Field>
+          </div>
+        </div>
+        {/* end blog*/}
 
         {/* Buttons */}
         <div className="flex gap-2">

@@ -8,7 +8,7 @@ import {
   saveCareerRow,
 } from "./careerPageController.js";
 
-const ALL_IMAGE_FIELDS = ["banner_img", "pro_banner_img", ...CAREER_IMAGE_FIELDS];
+const ALL_IMAGE_FIELDS = ["banner_img", "pro_banner_img", "blog_banner_img", ...CAREER_IMAGE_FIELDS];
 
 // delete an image from the banner folder (basename blocks path tricks)
 const removeFile = (name) => {
@@ -44,7 +44,7 @@ const fields = [
   "meta_title", "meta_keyword", "meta_description", "meta_schema", "meta_canonical",
   "muby_chem_expertise", "pro_alt_text", "pro_img_description", "pro_heading",
   "pro_meta_title", "pro_meta_keyword", "pro_meta_description",
-  "pro_meta_schema", "pro_meta_canonical",
+  "pro_meta_schema", "pro_meta_canonical","blog_banner_alt_txt","blog_banner_heading","blog_banner_title","blog_meta_title","blog_meta_keyword","blog_meta_description","blog_meta_schema","blog_meta_canonical",
 ];
 
 // Add (store) home + career settings together
@@ -66,11 +66,18 @@ export const createHome = async (req, res) => {
 
     const banner = files.banner_img?.[0];
     const proBanner = files.pro_banner_img?.[0];
+    const blogBanner = files.blog_banner_img?.[0];
+
     if (!banner) return reject(400, "Banner image is required", "image");
+    if (!blogBanner) return reject(400, "Blog banner image is required", "blog_image");
+
 
     const row = {
       banner_img: banner.filename,
       pro_banner_img: proBanner ? proBanner.filename : null,
+      blog_banner_img: blogBanner.filename,
+      blog_updated_at: new Date(),
+
     };
     fields.forEach((f) => {
       const value = req.body[f];
@@ -156,6 +163,13 @@ export const updateHome = async (req, res) => {
       row.pro_banner_img = proBanner.filename;
       replaced.push(existing[0].pro_banner_img);
     }
+
+     const blogBanner = files.blog_banner_img?.[0];
+    if (blogBanner) {
+      row.blog_banner_img = blogBanner.filename;
+      replaced.push(existing[0].blog_banner_img);
+    }
+    row.blog_updated_at = new Date();
 
     const existingCareer = await getCareerRow();
     const career = buildCareerRow(req.body, files, existingCareer);

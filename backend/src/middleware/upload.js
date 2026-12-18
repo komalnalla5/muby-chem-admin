@@ -19,6 +19,7 @@ const folderFor = (file) =>
     "hero_image",
     "certified_image",
     "apply_image",
+    "blog_banner_img",
   ].includes(file.fieldname)
     ? bannerDir
     : uploadDir;
@@ -74,6 +75,7 @@ export const uploadHomeImages = (req, res, next) => {
   upload.fields([
     { name: "banner_img", maxCount: 1 },
     { name: "pro_banner_img", maxCount: 1 },
+    { name: "blog_banner_img", maxCount: 1 },
     { name: "hero_image", maxCount: 1 },
     { name: "certified_image", maxCount: 1 },
     { name: "apply_image", maxCount: 1 },

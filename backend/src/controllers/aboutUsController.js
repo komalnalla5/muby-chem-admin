@@ -465,7 +465,6 @@ export const deleteSection = async (req, res) => {
     if (!section) {
       return res.status(400).json({ success: false, message: "Unknown section" });
     }
-
     const [rows] = await pool.query("SELECT * FROM about_us LIMIT 1");
     const row = rows[0];
     if (!row) {
