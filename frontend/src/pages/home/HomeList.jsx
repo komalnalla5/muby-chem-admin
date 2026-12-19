@@ -313,6 +313,7 @@ function HomeList() {
           <DetailRow label="Career header">{career.career_header}</DetailRow>
           <DetailRow label="Career content">
             <RichText html={career.career_content} />
+            
           </DetailRow>
         </div>
 
@@ -326,8 +327,15 @@ function HomeList() {
               {career.receiver_email || "Not set"}
             </p>
           </div>
-
           <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
+              <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
+                CC email
+              </p>
+              <p className="mt-1 break-all text-sm font-semibold text-gray-800">
+                {career.cc_email || "Not set"}
+              </p>
+            </div>
+            <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
             <p className="text-xs font-medium uppercase tracking-wide text-gray-500">
               Last updated
             </p>

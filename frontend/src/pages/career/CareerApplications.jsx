@@ -11,6 +11,7 @@ const statusStyles = {
   new: "bg-blue-100 text-blue-700",
   reviewed: "bg-cyan-100 text-cyan-700",
   shortlisted: "bg-green-100 text-green-700",
+  hold: "bg-amber-100 text-amber-700",
   rejected: "bg-red-100 text-red-700",
 };
 
@@ -161,6 +162,7 @@ function CareerApplications() {
               <option value="new">New</option>
               <option value="reviewed">Reviewed</option>
               <option value="shortlisted">Shortlisted</option>
+              <option value="hold">Hold</option>
               <option value="rejected">Rejected</option>
             </select>
           </div>

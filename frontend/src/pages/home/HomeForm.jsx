@@ -35,6 +35,7 @@ const inputClass = (hasError) =>
   certified_img_alt_text: "",
   apply_img_alt_text: "",
   receiver_email: "",
+  cc_email: "", 
   meta_title: "",
   meta_keyword: "",
   meta_description: "",
@@ -186,6 +187,14 @@ const validate = () => {
   }
   if (career.receiver_email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(career.receiver_email.trim())) {
     found.career_receiver_email = "Enter a valid email address";
+  }
+    if (career.cc_email.trim()) {
+    const ccValid = career.cc_email
+      .split(",")
+      .map((e) => e.trim())
+      .filter(Boolean)
+      .every((e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e));
+    if (!ccValid) found.career_cc_email = "Enter valid email address(es), separated by commas";
   }
   return found;
 };

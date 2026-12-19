@@ -1,14 +1,30 @@
+import fs from "fs/promises";
+import path from "path";
 import pool from "../config/db.js";
+import { resumeDir } from "../config/resumeDir.js";
 
 // position in this array = the value stored in the `status` column
-const STATUSES = ["new", "reviewed", "shortlisted", "rejected"];
+const STATUSES = ["new", "reviewed", "shortlisted", "hold", "rejected"];
 
-// turns the numeric status into text, so the frontend gets "new", "reviewed", ...
 const statusSql = (alias) =>
   `CASE ${alias}.status
      WHEN 0 THEN 'new' WHEN 1 THEN 'reviewed'
-     WHEN 2 THEN 'shortlisted' WHEN 3 THEN 'rejected'
+     WHEN 2 THEN 'shortlisted' WHEN 3 THEN 'hold'
+     WHEN 4 THEN 'rejected'
      ELSE 'new' END`;
+
+// deletes a resume from disk (never leaves the resume folder)
+const removeResumeFile = async (resumePath) => {
+  if (!resumePath) return;
+  const root = path.resolve(resumeDir);
+  const full = path.resolve(root, resumePath);
+  if (!full.startsWith(root + path.sep)) return;
+  try {
+    await fs.unlink(full);
+  } catch (err) {
+    if (err.code !== "ENOENT") console.error("Resume delete error:", err);
+  }
+};
 
 const isDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v);
 
@@ -102,19 +118,21 @@ export const getApplicationById = async (req, res) => {
       return res.status(400).json({ success: false, message: "Invalid application id" });
     }
 
-    const [rows] = await pool.query(
+      const [rows] = await pool.query(
       `SELECT a.id, a.job_id,
               j.job_title AS position_title,
               a.full_name AS name,
               a.email, a.phone, a.city, a.country,
               a.resume_path,
               SUBSTRING_INDEX(a.resume_path, '/', -1) AS resume_original_name,
-              NULL AS message,
+              a.message,
+              a.hold_reason,
+              a.shortlisted_date,
               ${statusSql("a")} AS application_status,
-                a.created_at, a.updated_at
+              a.created_at, a.updated_at
          FROM career_applications a
          LEFT JOIN career_jobs j ON j.id = a.job_id
-                WHERE a.id = ?`,
+        WHERE a.id = ?`,
       [id]
     );
     if (rows.length === 0) {
@@ -135,6 +153,7 @@ export const getApplicationById = async (req, res) => {
       [application.email, id]
     );
 
+     console.log("application",application)
     res.json({ success: true, data: { ...application, others } });
   } catch (err) {
     console.error("getApplicationById error:", err);
@@ -142,7 +161,8 @@ export const getApplicationById = async (req, res) => {
   }
 };
 
-// Change status (new / reviewed / shortlisted / rejected)
+// Change status (new / reviewed / shortlisted / Hold / rejected)
+// Change status. Hold needs a reason; Shortlisted stores the date.
 export const updateApplicationStatus = async (req, res) => {
   try {
     const id = parseId(req.params.id);
@@ -150,27 +170,60 @@ export const updateApplicationStatus = async (req, res) => {
       return res.status(400).json({ success: false, message: "Invalid application id" });
     }
 
-    const statusIndex = STATUSES.indexOf((req.body?.application_status || "").trim());
+    const status = (req.body?.application_status || "").trim();
+    const statusIndex = STATUSES.indexOf(status);
     if (statusIndex < 0) {
       return res.status(400).json({ success: false, message: "Invalid status" });
     }
 
-    const [result] = await pool.query(
-      "UPDATE career_applications SET status = ? WHERE id = ?",
-      [statusIndex, id]
-    );
+    let sql;
+    let params;
+
+    if (status === "hold") {
+      const reason = (req.body?.hold_reason || "").trim();
+      if (!reason) {
+        return res.status(400).json({ success: false, message: "Hold reason is required" });
+      }
+      if (reason.length > 500) {
+        return res.status(400).json({ success: false, message: "Hold reason is too long (max 500)" });
+      }
+      // shortlisted_date is kept, so admin can see the person was shortlisted before hold
+      sql = "UPDATE career_applications SET status = ?, hold_reason = ? WHERE id = ?";
+      params = [statusIndex, reason, id];
+    } else if (status === "shortlisted") {
+      // COALESCE keeps the first shortlist date if it was already set (e.g. hold -> shortlisted)
+      sql = `UPDATE career_applications
+                SET status = ?, hold_reason = NULL,
+                    shortlisted_date = COALESCE(shortlisted_date, NOW())
+              WHERE id = ?`;
+      params = [statusIndex, id];
+    } else {
+      sql = `UPDATE career_applications
+                SET status = ?, hold_reason = NULL, shortlisted_date = NULL
+              WHERE id = ?`;
+      params = [statusIndex, id];
+    }
+
+    const [result] = await pool.query(sql, params);
     if (result.affectedRows === 0) {
       return res.status(404).json({ success: false, message: "Application not found" });
     }
 
-    res.json({ success: true, message: "Status updated" });
+    const [rows] = await pool.query(
+      `SELECT ${statusSql("a")} AS application_status,
+              a.hold_reason, a.shortlisted_date, a.updated_at
+         FROM career_applications a WHERE a.id = ?`,
+      [id]
+    );
+
+    res.json({ success: true, message: "Status updated", data: rows[0] });
   } catch (err) {
     console.error("updateApplicationStatus error:", err);
     res.status(500).json({ success: false, message: "Failed to update status" });
   }
 };
 
-// Permanent delete
+// Permanent delete (row + resume file)
 export const deleteApplication = async (req, res) => {
   try {
     const id = parseId(req.params.id);
@@ -178,15 +231,27 @@ export const deleteApplication = async (req, res) => {
       return res.status(400).json({ success: false, message: "Invalid application id" });
     }
 
-    const [result] = await pool.query(
-      "DELETE FROM career_applications WHERE id = ?",
+    const [found] = await pool.query(
+      "SELECT resume_path FROM career_applications WHERE id = ?",
       [id]
     );
-    if (result.affectedRows === 0) {
+    if (found.length === 0) {
       return res.status(404).json({ success: false, message: "Application not found" });
     }
+    const resumePath = found[0].resume_path;
 
-       res.json({ success: true, message: "Application deleted permanently" });
+    await pool.query("DELETE FROM career_applications WHERE id = ?", [id]);
+
+    // delete the file only if no other application uses the same file
+    if (resumePath) {
+      const [still] = await pool.query(
+        "SELECT COUNT(*) AS cnt FROM career_applications WHERE resume_path = ?",
+        [resumePath]
+      );
+      if (still[0].cnt === 0) await removeResumeFile(resumePath);
+    }
+
+    res.json({ success: true, message: "Application deleted permanently" });
   } catch (err) {
     console.error("deleteApplication error:", err);
     res.status(500).json({ success: false, message: "Failed to delete application" });

@@ -132,10 +132,11 @@ function CareerSettingsFields({ career, files, existing, errors, onChange, onEdi
       </Card>
 
       <Card title="Career / Applications">
-        <div className="grid gap-4 sm:grid-cols-2">
-          {text("receiver_email", "Receiver Email (HR / Admin)", "e.g. hr@company.com")}
-        </div>
-      </Card>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {text("receiver_email", "Receiver Email (HR / Admin)", "e.g. hr@company.com")}
+        {text("cc_email", "CC Email (separate with commas)", "e.g. hr@mubychem.com, manager@mubychem.com")}
+      </div>
+    </Card>
 
       <Card title="Career / Page SEO Meta">
         <div className="grid gap-4 sm:grid-cols-2">

@@ -1,9 +1,11 @@
 import { Link } from "react-router-dom";
 import { useEffect, useState, useMemo } from "react";
-import { Search, X, Plus, Trash2, Pencil, Eye , FolderKanban, MailQuestionMark } from "lucide-react";
+import { Search, X, Plus, Trash2, Pencil, Eye , FolderKanban, MailQuestionMark, ExternalLink  } from "lucide-react";
 import Swal from "sweetalert2";
 import api from "../../services/api";
 import SearchableSelect from "../../components/SearchableSelect";
+const PUBLIC_CAREER_URL =
+  import.meta.env.VITE_PUBLIC_CAREER_URL || "http://localhost:5173/career";
 const emptyFilters = { search: "", location: "", business_unit_id: "", status: "" };
 const pageSize = 10;
 
@@ -142,7 +144,7 @@ useEffect(() => {
     <div>
       <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-2xl font-bold text-brand">Career Jobs</h1>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row  sm:items-center">
         <Link
           to="/career/add"
           className="btn-add"
@@ -162,7 +164,7 @@ useEffect(() => {
           className="btn-app"
         >
           <MailQuestionMark size={16} />
-          Application
+          New Application
             {newCount > 0 && (
                 <span
                 title={`${newCount} new application${newCount > 1 ? "s" : ""}`}
@@ -172,6 +174,15 @@ useEffect(() => {
                 </span>
             )}
         </Link>
+        <a
+            href={PUBLIC_CAREER_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-public"
+          >
+            <ExternalLink size={16} />
+            View Public Site
+          </a>
         </div>
       </div>
 
