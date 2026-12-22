@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Search, X, Plus, Pencil, Trash2 } from "lucide-react";
+import { Search, X, Plus, Pencil, Trash2, Eye } from "lucide-react";
 import Swal from "sweetalert2";
 import api from "../../services/api";
 import { BLOG_IMAGE_URL } from "../../config";
@@ -8,6 +8,7 @@ const emptyFilters = { search: "", status: "" };
 
   // image formate
 function BlogImg({ img, name }) {
+    console.log("BLOG_IMAGE_URL", BLOG_IMAGE_URL);
     const [failed, setFailed] = useState(false);
     if (!img || failed) {
     return (
@@ -40,7 +41,6 @@ function Blog(){
             try {
                 const res = await api.get("/blog");
                 setBlogs(res.data.data);
-                // console.log("--- Check data ---", res);
             } catch (err) {
                 console.error("Load blogs error:", err);
                 setError("Failed to load blogs");
@@ -90,6 +90,7 @@ function Blog(){
         );
     }
     };
+
     // Categories formate
     const formatCategories = (categories) => {
         if (!categories) return "-";
@@ -124,7 +125,7 @@ function Blog(){
         <div className="mb-4 flex items-center justify-between">
         <h1 className="text-2xl font-bold text-brand">Blogs</h1>
         <Link
-            to="/categories/add"
+            to="/blog/add"
             className="flex items-center gap-2 rounded bg-brand px-4 py-2 text-sm text-white hover:bg-brand-dark"
         >
             <Plus size={16} />
@@ -230,7 +231,8 @@ function Blog(){
                 >
                 <td className="px-4 py-3">{ index + 1}</td>
                  <td className="px-4 py-3">
-                  <blogImg img={b.blog_img} name={b.name} />
+                  <BlogImg img={b.blog_img} name={b.blog_title} />
+
                 </td>
                 <td className="px-4 py-3 font-semibold">{b.blog_title}</td>
                 <td className="px-4 py-3">{b.blog_heading}</td>
@@ -252,7 +254,15 @@ function Blog(){
                     {new Date(b.created_at).toLocaleDateString("en-IN")}
                 </td>
                 <td className="px-4 py-3">
-                    <div className="flex justify-end gap-2">
+                <div className="flex justify-end gap-2">
+                    <Link
+                    to={`/blog/view/${b.id}`}
+                    title="View"
+                    className="rounded-md bg-orange-50 p-2 text-orange-600 hover:bg-orange-600 hover:text-white"
+                    >
+                    <Eye size={16} />
+                    </Link>
+
                     <Link
                     to={`/blog/edit/${b.id}`}
                     title="Edit"
@@ -260,15 +270,17 @@ function Blog(){
                     >
                     <Pencil size={16} />
                     </Link>
+
                     <button
                         type="button"
                         onClick={() => handleDelete(b)}
                         title="Delete"
                         className="rounded bg-red-50 p-2 text-red-600 hover:bg-red-600 hover:text-white"
                     >
-                        <Trash2 size={16} />
+                    <Trash2 size={16} />
                     </button>
-                    </div>
+                    
+                </div>
                 </td>
                 </tr>
             ))}
@@ -300,6 +312,7 @@ function Blog(){
             className="rounded border border-gray-300 bg-white px-3 py-1 hover:bg-brand-light disabled:cursor-not-allowed disabled:opacity-50"
             >
             Next</button>
+            
         </div>
         </div>
     </div>

@@ -28,6 +28,10 @@ import AboutUsHome from "./pages/aboutUs/AboutUsHome";
 import Manufacturing from "./pages/aboutUs/Manufacturing";
 import Researchdev from "./pages/aboutUs/ResearchDev";
 import BlogList from "./pages/blog/BlogList";
+import BlogAdd from "./pages/blog/AddBlog";
+import AddBlog from "./pages/blog/AddBlog";
+import EditBlog from "./pages/blog/EditBlog"; //19/12 for 21/12
+import BlogView from "./pages/blog/BlogView";
 
 
 // sidebar menu on click open page wich added here
@@ -72,15 +76,17 @@ function App() {
         <Route path="/career-applications" element={<CareerApplications />} />
         <Route path="/career-applications/view/:id" element={<ViewCareerApplication />} />
 
-
         {/* blog */}
         <Route path="/blog" element={<BlogList />} />
+        <Route path="/blog/add" element={<AddBlog />} />
+        <Route path="/blog/edit/:id" element={<EditBlog />} />
+        <Route path="/blog/view/:id" element={<BlogView />} />
 
-          <Route
-            path="*"
-            element={<p className="text-gray-500">Page coming soon</p>}
-          />
-        </Route>
+        <Route
+          path="*"
+          element={<p className="text-gray-500">Page coming soon</p>}
+        />
+      </Route>
     </Routes>
   );  
 }

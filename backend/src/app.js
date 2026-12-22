@@ -7,6 +7,8 @@ import productRoutes from "./routes/productRoutes.js";
 import  homeRoutes from "./routes/homeRoutes.js";
 import { uploadDir, bannerDir  } from "./middleware/upload.js";
 import { categoryUploadDir } from "./middleware/uploadCategory.js";
+import { blogUploadDir } from "./middleware/uploadBlog.js";
+
 import aboutUsRoutes from "./routes/aboutUsRoutes.js";
 import careerJobRoutes from "./routes/careerJobRoutes.js";
 import businessUnitRoutes from "./routes/businessUnitRoutes.js";
@@ -21,6 +23,8 @@ app.use(express.json());
 app.use("/product-images", express.static(uploadDir));
 app.use("/banner-images", express.static(bannerDir));
 app.use("/category-images", express.static(categoryUploadDir));
+app.use("/blog-images", express.static(blogUploadDir));
+
 
 app.use("/api/categories", categoryRoutes); //controller path calling
 app.use("/api/dosage-forms", dosageRoutes);
@@ -35,5 +39,6 @@ app.use("/api/business-units", businessUnitRoutes);
 
 app.use("/api/career-applications", careerApplicationRoutes);
 app.use("/api/blog", blogRoutes);
+
 
 export default app;
