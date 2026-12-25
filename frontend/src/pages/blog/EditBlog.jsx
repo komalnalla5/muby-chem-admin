@@ -24,6 +24,7 @@ const emptyForm = {
   key_features: "",
 };
 
+
 function Field({ label, required, error, children }) {
   return (
     <div>
@@ -86,6 +87,7 @@ function EditBlog() {
       .then((res) => setCategoryOptions(res.data.data))
       .catch((err) => console.error("Load categories error:", err));
   }, []);
+
   useEffect(() => {
     const loadBlog = async () => {
       try {

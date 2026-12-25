@@ -79,6 +79,7 @@ export const uploadHomeImages = (req, res, next) => {
     { name: "hero_image", maxCount: 1 },
     { name: "certified_image", maxCount: 1 },
     { name: "apply_image", maxCount: 1 },
+    { name: "event_banner_img", maxCount: 1 },
   ])(req, res, (err) => {
     if (err) {
       const message =

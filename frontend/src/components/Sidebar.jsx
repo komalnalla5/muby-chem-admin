@@ -20,6 +20,7 @@ const menuItems = [
   { name: "About Us", path: "/aboutus", icon: Package },
   { name: "Career", path: "/career", icon: BriefcaseBusiness },
   { name: "Blog", path: "/blog", icon: Newspaper },
+  { name: "Event", path: "/event", icon: Newspaper },
 ];
 
 function Sidebar({ open, onLogout }) {

@@ -8,7 +8,7 @@ import {
   saveCareerRow,
 } from "./careerPageController.js";
 
-const ALL_IMAGE_FIELDS = ["banner_img", "pro_banner_img", "blog_banner_img", ...CAREER_IMAGE_FIELDS];
+const ALL_IMAGE_FIELDS = ["banner_img", "pro_banner_img", "blog_banner_img", "event_banner_img", ...CAREER_IMAGE_FIELDS];
 
 // delete an image from the banner folder (basename blocks path tricks)
 const removeFile = (name) => {
@@ -45,6 +45,8 @@ const fields = [
   "muby_chem_expertise", "pro_alt_text", "pro_img_description", "pro_heading",
   "pro_meta_title", "pro_meta_keyword", "pro_meta_description",
   "pro_meta_schema", "pro_meta_canonical","blog_banner_alt_txt","blog_banner_heading","blog_banner_title","blog_meta_title","blog_meta_keyword","blog_meta_description","blog_meta_schema","blog_meta_canonical",
+  "event_banner_heading", "event_banner_sub_heading", "event_meta_title",
+  "event_meta_keyword", "event_meta_description", "event_meta_schema", "event_meta_canonical",
 ];
 
 // Add (store) home + career settings together
@@ -67,15 +69,19 @@ export const createHome = async (req, res) => {
     const banner = files.banner_img?.[0];
     const proBanner = files.pro_banner_img?.[0];
     const blogBanner = files.blog_banner_img?.[0];
-
+    const eventBanner = files.event_banner_img?.[0];
     if (!banner) return reject(400, "Banner image is required", "image");
     if (!blogBanner) return reject(400, "Blog banner image is required", "blog_image");
-
+    if (!eventBanner) return reject(400, "Event banner image is required", "event_image");
+    if (!req.body.event_banner_heading?.trim()) {
+      return reject(400, "Event banner heading is required", "event_banner_heading");
+    }
 
     const row = {
       banner_img: banner.filename,
       pro_banner_img: proBanner ? proBanner.filename : null,
       blog_banner_img: blogBanner.filename,
+      event_banner_img: eventBanner.filename,
       blog_updated_at: new Date(),
 
     };
@@ -135,10 +141,12 @@ export const updateHome = async (req, res) => {
   let committed = false;
   try {
     const { id } = req.params;
+
     const [existing] = await pool.query(
-      "SELECT banner_img, pro_banner_img FROM home_settings WHERE id = ?",
+      "SELECT banner_img, pro_banner_img, blog_banner_img, event_banner_img FROM home_settings WHERE id = ?",
       [id]
     );
+
     if (existing.length === 0) return reject(404, "Setting not found");
 
     const row = {};
@@ -169,6 +177,20 @@ export const updateHome = async (req, res) => {
       row.blog_banner_img = blogBanner.filename;
       replaced.push(existing[0].blog_banner_img);
     }
+
+    const eventBanner = files.event_banner_img?.[0];
+    if (!row.event_banner_heading) {
+      return reject(400, "Event banner heading is required", "event_banner_heading");
+    }
+    if (!eventBanner && !existing[0].event_banner_img) {
+      return reject(400, "Event banner image is required", "event_image");
+    }
+    if (eventBanner) {
+      row.event_banner_img = eventBanner.filename;
+      replaced.push(existing[0].event_banner_img);
+    }
+
+
     row.blog_updated_at = new Date();
 
     const existingCareer = await getCareerRow();

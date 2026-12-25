@@ -52,7 +52,10 @@ function HomeForm() {
   const [saving, setSaving] = useState(false);
   const [proImageFile, setProImageFile] = useState(null);
   const [blogImageFile, setBlogImageFile] = useState(null);
-  const [existing, setExisting] = useState({ banner_img: "", pro_banner_img: "", blog_banner_img: "", });
+  const [eventImageFile, setEventImageFile] = useState(null);
+  const [existing, setExisting] = useState({
+  banner_img: "", pro_banner_img: "", blog_banner_img: "", event_banner_img: "",
+});
   const [career, setCareer] = useState(emptyCareer);
   const [careerExisting, setCareerExisting] = useState(emptyCareerImages);
   const [careerFiles, setCareerFiles] = useState(emptyCareerFiles);
@@ -90,6 +93,13 @@ function HomeForm() {
     blog_meta_description: "",
     blog_meta_schema: "",
     blog_meta_canonical: "",
+    event_banner_heading: "",
+    event_banner_sub_heading: "",
+    event_meta_title: "",
+    event_meta_keyword: "",
+    event_meta_description: "",
+    event_meta_schema: "",
+    event_meta_canonical: "",
     
   });
 
@@ -115,6 +125,7 @@ function HomeForm() {
             banner_img: row.banner_img || "",
             pro_banner_img: row.pro_banner_img || "",
             blog_banner_img: row.blog_banner_img || "",
+            event_banner_img: row.event_banner_img || "",
           });
         } catch (err) {
           console.error("Load home error:", err);
@@ -199,6 +210,9 @@ const validate = () => {
   if (career.receiver_email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(career.receiver_email.trim())) {
     found.career_receiver_email = "Enter a valid email address";
   }
+  if (!form.event_banner_heading.trim()) found.event_banner_heading = "Event banner heading is required";
+  if (!existing.event_banner_img && !eventImageFile) found.event_image = "Event banner image is required";
+
     return found;
   };
 
@@ -217,7 +231,6 @@ const validate = () => {
     setSaving(true);
     const data = new FormData();
     Object.entries(form).forEach(([key, value]) => data.append(key, value ?? ""));
-    // career meta fields get a prefix, because the home form already uses meta_title etc.
     Object.entries(career).forEach(([key, value]) => {
       data.append(key.startsWith("meta_") ? `career_${key}` : key, value ?? "");
     });
@@ -225,6 +238,8 @@ const validate = () => {
     if (imageFile) data.append("banner_img", imageFile);
     if (proImageFile) data.append("pro_banner_img", proImageFile);
     if (blogImageFile) data.append("blog_banner_img", blogImageFile);
+    if (eventImageFile) data.append("event_banner_img", eventImageFile);
+
     Object.entries(careerFiles).forEach(([key, file]) => {
       if (file) data.append(key, file);
     });
@@ -683,6 +698,84 @@ const validate = () => {
         </div>
         {/* end blog*/}
 
+        {/* event */}
+        {/* Event page settings */}
+          <h1 className="text-2xl font-bold text-brand mb-3">
+            {isEdit ? "Edit Event Setting" : "Add Event Setting"}
+          </h1>
+          <div className="mb-4 rounded-lg bg-white p-6 shadow">
+            <h2 className="mb-4 text-sm font-semibold uppercase text-brand">
+              Event / Page Settings
+            </h2>
+            <div className="grid items-start gap-5 sm:grid-cols-2">
+              <ImageUpload
+                label="Event Banner Image"
+                required
+                file={eventImageFile}
+                existingUrl={existing.event_banner_img ? `${BANNER_URL}/${existing.event_banner_img}` : ""}
+                className="h-[300px]"
+                onChange={(file) => {
+                  setEventImageFile(file);
+                  setErrors((prev) => ({ ...prev, event_image: "" }));
+                }}
+                error={errors.event_image}
+              />
+              <div className="space-y-4">
+                <Field label="Banner Heading" required error={errors.event_banner_heading}>
+                  <input
+                    type="text"
+                    name="event_banner_heading"
+                    value={form.event_banner_heading}
+                    onChange={handleChange}
+                    maxLength={255}
+                    placeholder="e.g. Events"
+                    className={inputClass(errors.event_banner_heading)}
+                  />
+                </Field>
+                <Field label="Banner Sub Heading">
+                  <input
+                    type="text"
+                    name="event_banner_sub_heading"
+                    value={form.event_banner_sub_heading}
+                    onChange={handleChange}
+                    maxLength={255}
+                    placeholder="e.g. Meet us at industry exhibitions"
+                    className={inputClass(false)}
+                  />
+                </Field>
+              </div>
+            </div>
+          </div>
+
+          <div className="mb-4 rounded-lg bg-white p-6 shadow">
+            <h2 className="mb-4 text-sm font-semibold uppercase text-brand">
+              Event / Page SEO Meta
+            </h2>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Meta Title">
+                <textarea name="event_meta_title" value={form.event_meta_title} onChange={handleChange}
+                  maxLength={255} rows="3" className={inputClass(false)} />
+              </Field>
+              <Field label="Meta Keyword (separate with commas)">
+                <textarea name="event_meta_keyword" value={form.event_meta_keyword} onChange={handleChange}
+                  rows="3" className={inputClass(false)} />
+              </Field>
+              <Field label="Meta Description">
+                <textarea name="event_meta_description" value={form.event_meta_description} onChange={handleChange}
+                  rows="3" className={inputClass(false)} />
+              </Field>
+              <Field label="Meta Schema">
+                <textarea name="event_meta_schema" value={form.event_meta_schema} onChange={handleChange}
+                  rows="3" className={inputClass(false)} />
+              </Field>
+              <Field label="Canonical Link">
+                <textarea name="event_meta_canonical" value={form.event_meta_canonical} onChange={handleChange}
+                  maxLength={255} rows="3" className={inputClass(false)} />
+              </Field>
+            </div>
+          </div>
+        {/* end event */}
+        
         {/* Buttons */}
         <div className="flex gap-2">
          <button
