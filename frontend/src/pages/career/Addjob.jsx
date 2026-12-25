@@ -162,8 +162,9 @@ function AddJob() {
         const message = err.response?.data?.message || "Failed to save job";
         const lower = message.toLowerCase();
         let serverErrors;
-        if (lower.includes("sort order")) serverErrors = { sort_order: message };
-          else if (lower.includes("business unit")) serverErrors = { business_unit_id: message };
+         if (lower.includes("already exists")) serverErrors = { job_title: message };
+          else if (lower.includes("sort order")) serverErrors = { sort_order: message };
+          else if (lower.includes("business unit")) serverErrors = { business_unit_id: message }
           else if (lower.includes("description")) serverErrors = { job_description: message };
           else if (lower.includes("responsibilit")) serverErrors = { responsibilities: message };
           else if (lower.includes("qualification")) serverErrors = { qualifications: message };

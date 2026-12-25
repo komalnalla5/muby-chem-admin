@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import {
-  ArrowLeft, Trash2, FileText, User, Mail, Phone, MapPin, Briefcase,
+  ArrowLeft, Trash2, Download, User, Mail, Phone, MapPin, Briefcase,
   CalendarPlus, CalendarClock, Flag, MessageSquare, Paperclip, Layers,
+  PauseCircle, ChevronDown,
 } from "lucide-react";
 import Swal from "sweetalert2";
 import api from "../../services/api";
@@ -12,6 +13,7 @@ const statusStyles = {
   new: "bg-blue-100 text-blue-700",
   reviewed: "bg-cyan-100 text-cyan-700",
   shortlisted: "bg-green-100 text-green-700",
+  hold: "bg-amber-100 text-amber-700",
   rejected: "bg-red-100 text-red-700",
 };
 
@@ -94,14 +96,38 @@ function ViewCareerApplication() {
 
   const handleStatusChange = async (e) => {
     const next = e.target.value;
-    const previous = app.application_status;
-    setApp((prev) => ({ ...prev, application_status: next }));
+    if (next === app.application_status) return;
+
+    // Hold -> ask for a reason first (cancel = nothing changes)
+    let holdReason;
+    if (next === "hold") {
+      const result = await Swal.fire({
+        title: "Put application on hold",
+        text: "Please enter the reason for holding this application.",
+        input: "textarea",
+        inputValue: app.hold_reason || "",
+        inputPlaceholder: "Reason for hold...",
+        inputAttributes: { maxlength: 500 },
+        showCancelButton: true,
+        confirmButtonText: "Put on hold",
+        confirmButtonColor: "#773135",
+        cancelButtonColor: "#6b7280",
+        inputValidator: (value) =>
+          !value || !value.trim() ? "Hold reason is required" : undefined,
+      });
+      if (!result.isConfirmed) return; // select stays on the old value
+      holdReason = result.value.trim();
+    }
 
     try {
       setSavingStatus(true);
-      await api.patch(`/career-applications/${id}/status`, { application_status: next });
+      const res = await api.patch(`/career-applications/${id}/status`, {
+        application_status: next,
+        hold_reason: holdReason,
+      });
+      // server returns application_status, hold_reason, shortlisted_date, updated_at
+      setApp((prev) => ({ ...prev, ...res.data.data }));
     } catch (err) {
-      setApp((prev) => ({ ...prev, application_status: previous }));
       Swal.fire({
         title: "Cannot update status",
         text: err.response?.data?.message || "Failed to update status",
@@ -115,8 +141,8 @@ function ViewCareerApplication() {
 
   const handleDelete = async () => {
     const result = await Swal.fire({
-      title: "Move to trash?",
-      text: `The application from "${app.name}" will be moved to Trash. You can restore it later from the Trash page.`,
+      title: "Delete permanently?",
+      text: `The application from "${app.name}" and the uploaded resume will be permanently deleted. This cannot be undone.`,
       icon: "warning",
       showCancelButton: true,
       confirmButtonColor: "#773135",
@@ -130,7 +156,7 @@ function ViewCareerApplication() {
     try {
       await api.delete(`/career-applications/${id}`);
       await Swal.fire({
-        title: "Moved to trash",
+        title: "Deleted",
         icon: "success",
         confirmButtonColor: "#773135",
         timer: 1500,
@@ -159,8 +185,10 @@ function ViewCareerApplication() {
   }
   if (!app) return <p className="text-gray-500">Application not found</p>;
 
-  const location = [app.city, app.country].filter(Boolean).join(", ");
   const others = app.others || [];
+  const isHold = app.application_status === "hold";
+  const wasShortlisted = Boolean(app.shortlisted_date);
+  const canHold = wasShortlisted || isHold; // Hold only for shortlisted applicants
 
   return (
     <div>
@@ -172,7 +200,7 @@ function ViewCareerApplication() {
             Application submitted from the website Career page.
           </p>
         </div>
-        <div className="flex  gap-2">
+        <div className="flex gap-2">
           <Link to="/career-applications" className="btn btn-back">
             <ArrowLeft size={16} />
             Back to Applications
@@ -215,36 +243,63 @@ function ViewCareerApplication() {
         </div>
       )}
 
-      {/* Main details */}
+          {/* Hold notice (only for applicants who were shortlisted, now on hold) */}
+      {isHold && (
+        <div className="mb-4 flex gap-3 rounded-lg border-l-4 border-rose-500 bg-rose-50 p-5 shadow-sm">
+          <PauseCircle size={20} className="mt-0.5 shrink-0 text-rose-600" />
+          <p className="min-w-0 break-words text-sm text-rose-900">
+            <span className="font-bold">Shortlisted</span> on{" "}
+            <span className="font-bold">{formatDateTime(app.shortlisted_date)}</span>{" "}
+            but currently on hold 
+            <p className="mt-1 whitespace-pre-wrap break-words">
+             <span className="font-bold">Reason : </span> {app.hold_reason || "No reason provided"}
+            </p>
+          </p>
+        </div>
+      )}
+
+          {/* Main details */}
       <div className="mb-4 rounded-lg border-l-4 border-brand bg-white p-4 shadow sm:p-5">
-        {/* Row 1: applicant + status */}
+        {/* Row 1: applicant + shortlisted pill + status */}
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-gray-200 pb-4">
           <Field icon={User} label="Applicant Name">
             {app.name && <span className="text-lg font-semibold">{app.name}</span>}
           </Field>
-          <div>
-            <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-brand">
-              <Flag size={14} />
-              Status
-            </p>
-            <select
-              value={app.application_status}
-              onChange={handleStatusChange}
-              disabled={savingStatus}
-              className={`mt-1 rounded-full border-0 px-3 py-1.5 text-sm font-medium capitalize outline-none focus:ring-2 focus:ring-brand disabled:opacity-60 ${
-                statusStyles[app.application_status] || "bg-gray-200 text-gray-600"
-              }`}
-            >
-              <option value="new">New</option>
-              <option value="reviewed">Reviewed</option>
-              <option value="shortlisted">Shortlisted</option>
-              <option value="rejected">Rejected</option>
-            </select>
+
+          <div className="flex flex-wrap items-end gap-3">
+            {/* Hold + was shortlisted -> green oval badge */}
+
+            <div>
+              <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-brand">
+                <Flag size={14} />
+                Status
+              </p>
+               <div className="relative mt-1 inline-block">
+                <select
+                  value={app.application_status}
+                  onChange={handleStatusChange}
+                  disabled={savingStatus}
+                  className={`appearance-none rounded-full border-0 py-1.5 pl-4 pr-9 text-sm font-medium capitalize outline-none focus:ring-2 focus:ring-brand disabled:opacity-60 ${
+                    statusStyles[app.application_status] || "bg-gray-200 text-gray-600"
+                  }`}
+                >
+                  <option value="new">New</option>
+                  <option value="reviewed">Reviewed</option>
+                  <option value="shortlisted">Shortlisted</option>
+                  {canHold && <option value="hold">Hold</option>}
+                  <option value="rejected">Rejected</option>
+                </select>
+                <ChevronDown
+                  size={16}
+                  className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 opacity-70"
+                />
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Row 2: contact */}
-        <div className="grid grid-cols-1 gap-5 py-4 sm:grid-cols-2 lg:grid-cols-3">
+        {/* Row 2: contact (4 fields) */}
+        <div className="grid grid-cols-1 gap-5 py-4 sm:grid-cols-2 lg:grid-cols-4">
           <Field icon={Mail} label="Email">
             {app.email && (
               <a href={`mailto:${app.email}`} className="text-brand hover:underline">
@@ -259,15 +314,18 @@ function ViewCareerApplication() {
               </a>
             )}
           </Field>
-          <Field icon={MapPin} label="Location">{location}</Field>
+          <Field icon={MapPin} label="City">{app.city}</Field>
+          <Field icon={MapPin} label="Country">{app.country}</Field>
         </div>
 
-        {/* Row 3: application info */}
-        <div className="grid grid-cols-1 gap-5 border-t border-gray-200 pt-4 sm:grid-cols-2 lg:grid-cols-3">
+        {/* Row 3: application info (4 fields) */}
+        <div className="grid grid-cols-1 gap-5 border-t border-gray-200 pt-4 sm:grid-cols-2 lg:grid-cols-4">
           <Field icon={Briefcase} label="Applied For">{app.position_title}</Field>
           <Field icon={CalendarPlus} label="Applied On">{formatDateTime(app.created_at)}</Field>
           <Field icon={CalendarClock} label="Last Updated">{formatDateTime(app.updated_at)}</Field>
         </div>
+
+      
       </div>
 
       {/* Message + resume */}
@@ -291,7 +349,7 @@ function ViewCareerApplication() {
               className="flex items-center gap-3 rounded-lg border border-gray-200 p-3 hover:border-brand hover:bg-[#fdf1f1]"
             >
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded bg-[#fdf1f1] text-brand">
-                <FileText size={20} />
+                <Download size={20} />
               </span>
               <span className="min-w-0">
                 <span className="block break-all font-medium text-slate-900">

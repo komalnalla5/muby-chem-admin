@@ -12,6 +12,7 @@ const TEXT_FIELDS = {
   certified_img_alt_text: 255,
   apply_img_alt_text: 255,
   receiver_email: 255,
+  cc_email: 500, 
   meta_title: 255,
   meta_keyword: null,
   meta_description: null,
@@ -84,6 +85,12 @@ export const buildCareerRow = (body, files, existing) => {
   }
   if (row.receiver_email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.receiver_email)) {
     return fail("receiver_email", "Receiver email is not valid");
+  }
+   if (row.cc_email) {
+    const list = row.cc_email.split(",").map((e) => e.trim()).filter(Boolean);
+    const valid = list.every((e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e));
+    if (!valid) return fail("cc_email", "CC email is not valid");
+    row.cc_email = list.join(",");
   }
   if (!existing?.hero_image && !files.hero_image?.[0]) {
     return fail("hero_image", "Career hero image is required");

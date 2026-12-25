@@ -1,4 +1,5 @@
 import express from "express";
+import path from "path";
 import cors from "cors";
 import pool from "./config/db.js";
 import categoryRoutes from "./routes/categoryRoutes.js";
@@ -15,11 +16,13 @@ import businessUnitRoutes from "./routes/businessUnitRoutes.js";
 import careerApplicationRoutes from "./routes/careerApplicationRoutes.js";
 import careerPageRoutes from "./routes/careerPageRoutes.js"
 import blogRoutes from "./routes/blogRoutes.js"
+import { resumeDir } from "./config/resumeDir.js";
 
 const app = express();
 
 app.use(cors({ origin: (process.env.CORS_ORIGIN || "").split(",") }));
 app.use(express.json());
+app.use("/resume", express.static(resumeDir));
 app.use("/product-images", express.static(uploadDir));
 app.use("/banner-images", express.static(bannerDir));
 app.use("/category-images", express.static(categoryUploadDir));

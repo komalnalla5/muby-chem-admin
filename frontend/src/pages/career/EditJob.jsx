@@ -158,7 +158,7 @@ function EditJob() {
      const newErrors = {};
         if (!form.job_title.trim()) newErrors.job_title = "Job title is required";
         if (!form.business_unit_id) newErrors.business_unit_id = "Please select a business unit";
-        if (!form.location) newErrors.location = "Please select a business unit";
+        if (!form.location) newErrors.location = "Job location is required";
         if (isEmptyHtml(form.job_description)) newErrors.job_description = "Job description is required";
         if (isEmptyHtml(form.responsibilities)) newErrors.responsibilities = "Job responsibility is required";
         if (isEmptyHtml(form.qualifications)) newErrors.qualifications = "Job qualification is required";
@@ -178,8 +178,9 @@ function EditJob() {
         const message = err.response?.data?.message || "Failed to update job";
         const lower = message.toLowerCase();
         let serverErrors;
-        if (lower.includes("sort order")) serverErrors = { sort_order: message };
-          else if (lower.includes("business unit")) serverErrors = { business_unit_id: message };
+          if (lower.includes("already exists")) serverErrors = { job_title: message };
+          else if (lower.includes("sort order")) serverErrors = { sort_order: message };
+          else if (lower.includes("business unit")) serverErrors = { business_unit_id: message }
           else if (lower.includes("location")) serverErrors = { location: message };
           else if (lower.includes("description")) serverErrors = { job_description: message };
           else if (lower.includes("responsibilit")) serverErrors = { responsibilities: message };
