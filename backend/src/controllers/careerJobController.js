@@ -179,6 +179,13 @@ export const createJob = async (req, res) => {
       return res.status(400).json({ success: false, message: "Business unit not found" });
     }
 
+    if (await jobAlreadyExists(jobTitle, businessUnitId, jobLocation)) {
+      return res.status(400).json({
+        success: false,
+        message: "This job already exists for the selected business unit and location",
+      });
+    }
+
   const conflict = await findSortOrderConflict(sortOrder);
     if (conflict) {
       return res.status(400).json({
@@ -262,6 +269,21 @@ const findSortOrderConflict = async (sortOrder, excludeId = 0) => {
   return rows.length ? rows[0].job_title : null;
 };
 
+// true if a live job with the same title + business unit + location already exists
+const jobAlreadyExists = async (jobTitle, businessUnitId, location, excludeId = 0) => {
+  const [rows] = await pool.query(
+    `SELECT id FROM career_jobs
+      WHERE deleted_at IS NULL
+        AND business_unit_id = ?
+        AND LOWER(TRIM(job_title)) = LOWER(?)
+        AND LOWER(TRIM(location)) = LOWER(?)
+        AND id <> ?
+      LIMIT 1`,
+    [businessUnitId, jobTitle.trim(), location.trim(), excludeId]
+  );
+  return rows.length > 0;
+};
+
 export const updateJob = async (req, res) => {
   try {
     const id = parseId(req.params.id);
@@ -326,6 +348,13 @@ export const updateJob = async (req, res) => {
       return res.status(400).json({ success: false, message: "Business unit not found" });
     }
 
+    if (await jobAlreadyExists(jobTitle, businessUnitId, jobLocation, id)) {
+      return res.status(400).json({
+        success: false,
+        message: "This job already exists for the selected business unit and location",
+      });
+    } 
+    
     if (sortOrder !== Number(jobs[0].sort_order)) {
       const conflict = await findSortOrderConflict(sortOrder, id);
       if (conflict) {
